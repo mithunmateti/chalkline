@@ -1,12 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
-import { Send } from 'lucide-react';
+import { Send, TrendingDown, TrendingUp } from 'lucide-react';
 import { act, useStore } from '../lib/store';
-import { aiReady, ask } from '../lib/coach';
+import { aiReady, ask, dailyNote } from '../lib/coach';
+import { key, lastDays, pretty } from '../lib/dates';
+import { consistency, dayScore, eaten } from '../lib/score';
+import { firstDay } from '../lib/rank';
 import type { CoachAction } from '../lib/types';
-import { Head, go, toast } from '../ui/kit';
+import { Choice, Head, Line, askCoach, go, toast, useNav } from '../ui/kit';
+import { Art } from '../ui/art';
+
+type Span = 'week' | 'month' | 'all';
+export function Coach() {
+  const d = useStore((s) => s.data), [span, setSpan] = useState<Span>('month');
+  const social = d.habits.filter((h) => !h.archived && h.area === 'people').map((h) => consistency(d, h)).filter((x) => x !== null), goals = d.goals.filter((g) => !g.doneOn).length, meals = eaten(d, key());
+  const pct = (n: number) => String(Math.round(n * 100));
+  const tiles: [string, string, string, string, string | undefined, () => void][] = [
+    ['posture', 'Posture', 'Check your alignment', 'mind', d.posture.at(-1)?.score.toString(), () => go('posture')],
+    ['food', 'Food', 'Log or scan a meal', 'food', meals.kcal ? `${pct(meals.kcal / d.targets.kcal)}%` : undefined, () => go('food')],
+    ['social', 'Social', 'One small step today', 'looks', social.length ? pct(social.reduce((a, x) => a + x, 0) / social.length) : undefined, () => askCoach('Help me be more social')],
+    ['goals', 'Goals', 'A number and a date', 'body', goals ? `${goals} open` : undefined, () => go('goals')],
+    ['sleep', 'Sleep', 'Wind down properly', 'work', undefined, () => askCoach('How do I sleep better?')],
+    ['chat', 'Chat', 'Ask about anything', 'green', undefined, () => go('chat')],
+  ];
+  const first = firstDay(d), days = lastDays(span === 'week' ? 7 : span === 'month' ? 28 : 364).filter((x) => x >= first), size = Math.max(1, Math.ceil(days.length / 12));
+  // Longer spans are averaged into at most twelve points, so the line stays readable.
+  const points = Array.from({ length: Math.ceil(days.length / size) }, (_, i) => days.slice(i * size, (i + 1) * size)).map((g) => ({ x: pretty(g.at(-1)!, { day: 'numeric', month: 'short' }), y: Math.round(g.reduce((a, x) => a + dayScore(d, x).total, 0) / g.length) }));
+  // Today is still in progress, so it stays out of the comparison.
+  const past = days.slice(0, -1).map((x) => dayScore(d, x).total), half = Math.floor(past.length / 2), mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length, diff = half ? Math.round(mean(past.slice(-half)) - mean(past.slice(0, half))) : null;
+  return <><Head title="Coach" sub={dailyNote(d)} />
+    <div className="split even"><section className="tools" aria-label="Coach tools">{tiles.map(([id, name, hint, area, score, open]) => <button key={id} className={`tool c-${area}`} onClick={open}><span className="row between"><strong>{name}</strong>{score && <span className="score">{score}</span>}</span><span className="small soft">{hint}</span><Art of={id} /></button>)}</section>
+      <section className="tight"><div className="row between"><h2 className="label">Overall progress</h2>{diff !== null && <span className={`trend ${diff < 0 ? 'down' : ''}`}>{diff < 0 ? <TrendingDown size={14} aria-hidden="true" /> : <TrendingUp size={14} aria-hidden="true" />}{diff > 0 && '+'}{diff} pts</span>}</div>
+        <Choice seg="box" label="Time span" value={span} options={[['week', 'Week'], ['month', 'Month'], ['all', 'Year']]} onChange={setSpan} />
+        <div className="panel"><Line label="Average day score" unit="" points={points} /></div></section></div></>;
+}
 
 const STARTERS = ['How am I doing?', 'What should I eat next?', 'What’s my workout today?', 'I keep scrolling my phone', 'Help me be more social'];
-export function Coach() {
+export function Chat() {
   const d = useStore((s) => s.data), ai = useStore((s) => s.ai), [q, setQ] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState(''), end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [d.messages.length, busy]);
   const send = async (text: string) => {
@@ -15,10 +44,11 @@ export function Coach() {
     try { const r = await ask(useStore.getState().data, ai, text); act.add('messages', { from: 'coach', ...r }); } catch (e) { setErr((e as Error).message); setQ(text); const last = useStore.getState().data.messages.at(-1); if (last?.from === 'you') act.remove('messages', last.id); }
     setBusy(false);
   };
+  useEffect(() => { const { question } = useNav.getState(); if (question) { useNav.setState({ question: '' }); send(question); } }, []);
   const doIt = (a: CoachAction) => { if (a.kind === 'go') return go(a.to!); if (d.habits.some((h) => !h.archived && h.name === a.habit!.name)) return toast('That habit is already on your list'); act.addHabit(a.habit!); toast('Habit added'); };
-  return <><Head title="Coach" sub={aiReady(ai) ? `Answers come from ${ai.model}. Your log summary is sent with each question.` : 'Runs on this device, using your own log.'}>{d.messages.length > 0 && <button className="btn quiet" onClick={() => { const m = d.messages; act.set(() => ({ messages: [] })); toast('Chat cleared', () => act.set(() => ({ messages: m }))); }}>Clear chat</button>}</Head>
-    <div className="thread" aria-live="polite">{!d.messages.length && <p>Ask about today, food, training, focus, posture, sleep or confidence. {!aiReady(ai) && 'For open-ended chat, connect a free AI model in Settings.'}</p>}
+  return <><Head title="Chat" sub={aiReady(ai) ? `Answers come from ${ai.model}. Your log summary is sent with each question.` : 'Runs on this device, using your own log.'}>{d.messages.length > 0 && <button className="btn quiet" onClick={() => { const m = d.messages; act.set(() => ({ messages: [] })); toast('Chat cleared', () => act.set(() => ({ messages: m }))); }}>Clear chat</button>}</Head>
+    <div className="thread" aria-live="polite">{!d.messages.length && <p className="soft">Ask about today, food, training, focus, posture, sleep or confidence. {!aiReady(ai) && 'For open-ended chat, connect a free AI model in Settings.'}</p>}
       {d.messages.map((m) => <div key={m.id} className={`msg ${m.from}`}><p className="pre">{m.text}</p>{m.actions && <div className="chips">{m.actions.map((a) => <button key={a.label} className="btn" onClick={() => doIt(a)}>{a.label}</button>)}</div>}</div>)}{busy && <p className="soft">Thinking…</p>}{err && <p className="note err" role="alert">{err}</p>}</div>
-    {!d.messages.length && <div className="ask bands">{STARTERS.map((s, i) => <button key={s} className={`pick c-${['work', 'people', 'body', 'mind', 'looks'][i]}`} onClick={() => send(s)}><strong>{s}</strong></button>)}</div>}
+    {!d.messages.length && <div className="ask tight">{STARTERS.map((s) => <button key={s} className="card line" onClick={() => send(s)}><strong>{s}</strong></button>)}</div>}
     <div ref={end} /><form className="compose" onSubmit={(e) => { e.preventDefault(); send(q); }}><input aria-label="Message to coach" maxLength={2000} placeholder="Ask your coach" value={q} onChange={(e) => setQ(e.target.value)} /><button className="btn main" aria-label="Send" disabled={!q.trim() || busy}><Send size={18} /></button></form></>;
 }

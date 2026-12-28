@@ -17,7 +17,7 @@ export function targetsFor(p: Profile): Targets {
   return { kcal, p: protein, f: fat, c: Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4)) };
 }
 
-export type Seed = Pick<Habit, 'name' | 'area' | 'target' | 'unit'> & { days?: number[] };
+export type Seed = Pick<Habit, 'name' | 'area' | 'target' | 'unit' | 'when'> & { days?: number[] };
 export const AREAS: Record<Area, { label: string; hint: string }> = {
   body: { label: 'Fitness', hint: 'Get stronger and move more' },
   mind: { label: 'Focus and calm', hint: 'Less phone, better sleep' },
@@ -26,23 +26,23 @@ export const AREAS: Record<Area, { label: string; hint: string }> = {
   work: { label: 'Discipline', hint: 'Study, work, side projects' },
 };
 export const LIBRARY: Seed[] = [
-  { name: 'Drink water', area: 'body', target: 8, unit: 'glasses' },
-  { name: 'Walk outside', area: 'body', target: 20, unit: 'min' },
-  { name: 'Stretch', area: 'body', target: 10, unit: 'min' },
-  { name: 'Phone out of the bedroom', area: 'mind', target: 1, unit: '' },
-  { name: 'Read', area: 'mind', target: 10, unit: 'pages' },
-  { name: 'Sit quietly', area: 'mind', target: 5, unit: 'min' },
-  { name: 'Wash face, morning and night', area: 'looks', target: 2, unit: 'times' },
-  { name: 'Posture reset', area: 'looks', target: 3, unit: 'times' },
-  { name: 'Lay out tomorrow’s clothes', area: 'looks', target: 1, unit: '' },
-  { name: 'Start one conversation', area: 'people', target: 1, unit: '' },
-  { name: 'Message a friend first', area: 'people', target: 1, unit: '' },
-  { name: 'Give a sincere compliment', area: 'people', target: 1, unit: '' },
-  { name: 'Deep work', area: 'work', target: 45, unit: 'min' },
-  { name: 'Plan tomorrow in three lines', area: 'work', target: 1, unit: '' },
-  { name: 'Hardest task before noon', area: 'work', target: 1, unit: '' },
+  { name: 'Drink water', area: 'body', target: 8, unit: 'glasses', when: 'morning' },
+  { name: 'Walk outside', area: 'body', target: 20, unit: 'min', when: 'afternoon' },
+  { name: 'Stretch', area: 'body', target: 10, unit: 'min', when: 'evening' },
+  { name: 'Phone out of the bedroom', area: 'mind', target: 1, unit: '', when: 'evening' },
+  { name: 'Read', area: 'mind', target: 10, unit: 'pages', when: 'evening' },
+  { name: 'Sit quietly', area: 'mind', target: 5, unit: 'min', when: 'morning' },
+  { name: 'Wash face, morning and night', area: 'looks', target: 2, unit: 'times', when: 'morning' },
+  { name: 'Posture reset', area: 'looks', target: 3, unit: 'times', when: 'afternoon' },
+  { name: 'Lay out tomorrow’s clothes', area: 'looks', target: 1, unit: '', when: 'evening' },
+  { name: 'Start one conversation', area: 'people', target: 1, unit: '', when: 'afternoon' },
+  { name: 'Message a friend first', area: 'people', target: 1, unit: '', when: 'evening' },
+  { name: 'Give a sincere compliment', area: 'people', target: 1, unit: '', when: 'afternoon' },
+  { name: 'Deep work', area: 'work', target: 45, unit: 'min', when: 'morning' },
+  { name: 'Plan tomorrow in three lines', area: 'work', target: 1, unit: '', when: 'evening' },
+  { name: 'Hardest task before noon', area: 'work', target: 1, unit: '', when: 'morning' },
 ];
-export const toHabit = (s: Seed): Habit => ({ id: uid(), name: s.name, area: s.area, target: s.target, unit: s.unit, days: s.days ?? [0, 1, 2, 3, 4, 5, 6], created: key() });
+export const toHabit = (s: Seed): Habit => ({ id: uid(), name: s.name, area: s.area, target: s.target, unit: s.unit, when: s.when, days: s.days ?? [0, 1, 2, 3, 4, 5, 6], created: key() });
 /** Two habits per chosen area plus water, capped at six so the first week is winnable. */
 export function suggest(focus: Area[]): Seed[] {
   const per = focus.length > 2 ? 1 : 2;

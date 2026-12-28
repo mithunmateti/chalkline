@@ -9,7 +9,7 @@ Scope: the whole single-user product, plus friends and challenges. Date: 2026-12
 | 2 | https://play.google.com/store/apps/details?id=com.withbytes.critiqueai | search extracts only |
 | 3 | https://www.linkedin.com/in/pierre-dalati-46b857180/ | search extract, confirms who is behind it |
 
-Both store hosts were blocked by the build machine's network, so no page, screenshot or video was opened. Nobody has used the original for this map. Screen layouts and flows below are our own design, not observations.
+The first version was designed without seeing the original, because both stores were blocked. The layout was later rebuilt from the public App Store and Google Play screenshots (home, rank ladder, focus, coach). Those four screens follow what the pictures show. Every other screen is our own design in the same style, and nobody has used the original. The name, badges, pictures and wording are our own.
 
 ## Confirmed by the extracts
 Habits, goals, workout logging, calorie counting with a food scan, personalised daily plans, an AI confidence coach, daily feedback, posture check, blocking distracting apps and a screen-lock focus mode, competing with friends and rankings, fitness and social growth. A subscription is required.

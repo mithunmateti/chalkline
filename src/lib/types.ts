@@ -1,3 +1,4 @@
+export type When = 'morning' | 'afternoon' | 'evening';
 export type Area = 'body' | 'mind' | 'looks' | 'people' | 'work';
 export type Aim = 'lose' | 'maintain' | 'gain';
 export type Slot = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
@@ -9,7 +10,7 @@ export interface Profile {
 }
 export interface Habit {
   id: string; name: string; area: Area; days: number[]; target: number; unit: string;
-  remind?: string; created: string; archived?: string;
+  remind?: string; when?: When; created: string; archived?: string;
 }
 export interface Meal { id: string; date: string; slot: Slot; name: string; kcal: number; p: number; c: number; f: number }
 export interface SetRow { reps: number; kg: number; done: boolean }

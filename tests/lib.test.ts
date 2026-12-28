@@ -3,6 +3,7 @@ import { emptyData, validData } from '../src/lib/store';
 import type { Data, Habit, Profile } from '../src/lib/types';
 import { addDays, key, lastDays, weekStart, weekday } from '../src/lib/dates';
 import { dayScore, streak, weekPoints } from '../src/lib/score';
+import { RANKS, rankOf, slotOf, xp } from '../src/lib/rank';
 import { suggest, targetsFor } from '../src/lib/plan';
 import { macros, parseMeal, searchFoods } from '../src/lib/foods';
 import { analyse, fromLevel, fromVertical, type Pt } from '../src/lib/posture';
@@ -88,3 +89,18 @@ describe('coach', () => {
 });
 it('validates backups', () => { expect(validData(emptyData())).toBe(true); for (const x of [null, [], {}, { habits: [] }, 'x']) expect(validData(x)).toBe(false); });
 it('has unique routine names and sane weekdays', () => { expect(new Set(ROUTINES.map((r) => r.name)).size).toBe(ROUTINES.length); expect(weekday(T)).toBe(3); });
+
+describe('rank', () => {
+  it('adds up day scores and never counts days before the first habit', () => {
+    const start = addDays(T, -2); d.habits = [H({ created: start })]; d.checks = { [start]: { h: 1 }, [addDays(T, -9)]: { h: 1 } };
+    expect(xp(d, T)).toBe(dayScore(d, start).total); expect(xp(d, T)).toBeGreaterThan(0);
+  });
+  it('finds the level at, below and above each threshold', () => {
+    expect(rankOf(0).level).toBe(1); expect(rankOf(199).level).toBe(1); expect(rankOf(200).level).toBe(2); expect(rankOf(400).share).toBe(0.5);
+    expect(rankOf(1e6)).toMatchObject({ level: RANKS.length, share: 1, next: undefined });
+  });
+  it('places habits by choice, then reminder, then library, then a default', () => {
+    expect(slotOf(H({ when: 'evening', remind: '08:00' }))).toBe('evening'); expect(slotOf(H({ remind: '08:00' }))).toBe('morning');
+    expect(slotOf(H({ name: 'Read' }))).toBe('evening'); expect(slotOf(H({ name: 'Juggle' }))).toBe('afternoon');
+  });
+});

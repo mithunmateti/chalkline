@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { Barcode, Camera, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { Barcode, Camera, ChevronLeft, ChevronRight, Trash2, Utensils } from 'lucide-react';
 import { act, useStore } from '../lib/store';
 import { addDays, key, pretty } from '../lib/dates';
 import { eaten, mealsOn } from '../lib/score';
 import { macros, parseMeal, searchFoods } from '../lib/foods';
 import { type ScanItem, aiReady, lookupBarcode, scanFood } from '../lib/coach';
 import type { Meal, Slot } from '../lib/types';
-import { Choice, Field, Head, Meter, Num, Sheet, go, toast } from '../ui/kit';
+import { Choice, Field, Head, Meter, Num, Ring, Sheet, go, toast } from '../ui/kit';
 import { shrink } from '../ui/image';
 
 const SLOTS: Slot[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -19,7 +19,7 @@ export function Food() {
   const read = () => { const r = parseMeal(text); setMissed(r.missed); if (r.found.length) setDraft(r.found.map((p) => ({ name: `${p.food.name}, ${p.grams} g`, ...macros(p) }))); };
   const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
   const photo = (f?: File) => f && run(async () => { const { base64, mime } = await shrink(f); setDraft(await scanFood(ai, base64, mime)); });
-  return <><Head title="Food" sub={pretty(day)} hero={<><div className="hero-main"><span className="display huge four" style={{ fontStretch: `${Math.round(80 + 35 * Math.min(1, Math.max(0, left / t.kcal)))}%` }}>{Math.abs(left)}</span><p>{left >= 0 ? 'kcal left today' : 'kcal over target. Tomorrow is a new day.'}</p></div></>}><div className="row"><button className="icon" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))}><ChevronLeft /></button><button className="icon" aria-label="Next day" disabled={day >= key()} onClick={() => setDay(addDays(day, 1))}><ChevronRight /></button></div></Head>
+  return <><Head title="Food" sub={pretty(day)} hero={<><div className="hero-main"><Ring n={e.kcal / t.kcal} label={`${e.kcal} of ${t.kcal} kcal eaten`}><Utensils size={24} /></Ring><strong className="big">{Math.abs(left).toLocaleString()}</strong><p>{left >= 0 ? 'kcal left today' : 'kcal over target. Tomorrow is a new day.'}</p></div></>}><div className="row"><button className="round" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))}><ChevronLeft size={18} /></button><button className="round" aria-label="Next day" disabled={day >= key()} onClick={() => setDay(addDays(day, 1))}><ChevronRight size={18} /></button></div></Head>
     <div className="split"><section className="stack">
       <form className="tight" onSubmit={(x) => { x.preventDefault(); read(); }}><Field label="What did you eat?"><textarea rows={2} placeholder="2 eggs, 100 g rice and a banana" value={text} onChange={(x) => { setText(x.target.value); setMissed([]); }} onKeyDown={(x) => { if (x.key === 'Enter' && !x.shiftKey) { x.preventDefault(); read(); } }} /></Field>
         {hits.length > 0 && <div className="chips">{hits.map((f) => <button type="button" key={f.name} className="chip" onClick={() => { setDraft([{ name: `${f.name}, ${f.unit} g`, ...macros({ food: f, grams: f.unit }) }]); setMissed([]); }}>{f.name}</button>)}</div>}
@@ -29,7 +29,7 @@ export function Food() {
         {err === 'need-ai' ? <p className="note">Reading photos needs a free AI key. <button type="button" className="btn quiet" onClick={() => go('setup')}>Set it up</button></p> : err && <p className="note err" role="alert">{err}</p>}</form>
       {SLOTS.map((s) => { const ms = mealsOn(d, day).filter((m) => m.slot === s); return ms.length > 0 && <div key={s}><div className="row between"><h2>{s}</h2><span className="soft num">{ms.reduce((a, m) => a + m.kcal, 0)} kcal</span></div><ul className="rows">{ms.map((m) => <li key={m.id}><div className="grow">{m.name}<p className="small soft num">{Math.round(m.p)} g protein, {Math.round(m.c)} g carbs, {Math.round(m.f)} g fat</p></div><span className="num">{m.kcal}</span><button className="icon" aria-label={`Delete ${m.name}`} onClick={() => { act.remove('meals', m.id); toast('Food deleted', () => act.set((x) => ({ meals: [...x.meals, m] }))); }}><Trash2 size={18} /></button></li>)}</ul></div>; })}
       {!mealsOn(d, day).length && <p className="soft">Nothing logged yet. Type a meal above. Rough amounts are fine.</p>}
-    </section><aside className="panel tight"><h2>Your targets</h2><Meter label="Calories" value={e.kcal} of={t.kcal} text={`${e.kcal} of ${t.kcal}`} area="people" /><Meter label="Protein" value={e.p} of={t.p} text={`${Math.round(e.p)} of ${t.p} g`} area="body" /><Meter label="Carbs" value={e.c} of={t.c} text={`${Math.round(e.c)} of ${t.c} g`} area="work" /><Meter label="Fat" value={e.f} of={t.f} text={`${Math.round(e.f)} of ${t.f} g`} area="looks" /><p className="small soft">Targets are estimates from your height, weight and activity. Change them in Settings.</p></aside></div>
+    </section><aside className="panel tight"><h2>Your targets</h2><Meter label="Calories" value={e.kcal} of={t.kcal} text={`${e.kcal} of ${t.kcal}`} area="food" /><Meter label="Protein" value={e.p} of={t.p} text={`${Math.round(e.p)} of ${t.p} g`} area="body" /><Meter label="Carbs" value={e.c} of={t.c} text={`${Math.round(e.c)} of ${t.c} g`} area="work" /><Meter label="Fat" value={e.f} of={t.f} text={`${Math.round(e.f)} of ${t.f} g`} area="looks" /><p className="small soft">Targets are estimates from your height, weight and activity. Change them in Settings.</p></aside></div>
     {draft && <Review items={draft} slot={slot} setSlot={setSlot} onClose={() => setDraft(null)} onSave={(items) => { const add: Meal[] = items.map((i) => ({ ...i, id: crypto.randomUUID(), date: day, slot })); act.set((x) => ({ meals: [...x.meals, ...add] })); setDraft(null); setText(missed.join(', ')); if (!missed.length) setErr(''); toast('Meal logged'); }} />}
     {code !== null && <BarcodeSheet onClose={() => setCode(null)} onFound={(i) => { setCode(null); setMissed([]); setDraft([i]); }} />}
   </>;

@@ -1,6 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/anybody/wdth.css';
-import '@fontsource-variable/onest';
+import '@fontsource-variable/inter';
 import './style.css';
 import { App } from './App';
 // Asks the browser not to clear the log when space runs low.
