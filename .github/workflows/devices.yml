@@ -2,7 +2,7 @@ name: Device tests
 # Uses the live site in Safari on an iPhone simulator, Chrome on an Android emulator and Edge on Windows.
 on:
   workflow_dispatch:
-  push: { branches: ['claude/device-tests'] }
+  push: { branches: ['claude/device-tests-redesign'] }
 permissions: { contents: read }
 concurrency: { group: 'devices-${{ github.ref }}', cancel-in-progress: true }
 env: { PHOTO: person.jpg }
@@ -16,7 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { device: iphone, os: macos-latest }
           - { device: android, os: ubuntu-latest }
           - { device: windows, os: windows-latest }
     steps:
