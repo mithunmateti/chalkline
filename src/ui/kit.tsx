@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { create } from 'zustand';
 
@@ -19,7 +19,17 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => e.target === ref.current && onClose()}><div>
     <div className="row between"><h2 id={id}>{title}</h2><button className="icon" aria-label="Close" onClick={onClose}><X /></button></div>{children}</div></dialog>;
 }
-export const Head = ({ title, sub, hero, children }: { title: string; sub?: ReactNode; hero?: ReactNode; children?: ReactNode }) => <header className="head"><div className="head-row"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{children}</div>{hero && <div className="hero">{hero}</div>}</header>;
+/** Type scaled until it fills the width of its container, up to `max` pixels tall. */
+export function Fit({ children, max, stretch, label }: { children: string; max: number; stretch?: number; label?: string }) {
+  const box = useRef<HTMLSpanElement>(null), [size, setSize] = useState(64);
+  useLayoutEffect(() => {
+    const el = box.current!, inner = el.firstElementChild as HTMLElement;
+    const fit = () => { inner.style.transition = 'none'; inner.style.fontSize = '100px'; const w = inner.offsetWidth; inner.style.fontSize = ''; void inner.offsetWidth; inner.style.transition = ''; if (w) setSize(Math.floor(Math.min(max, innerHeight * 0.42, (el.clientWidth / w) * 99))); };
+    fit(); const o = new ResizeObserver(fit); o.observe(el); document.fonts?.addEventListener('loadingdone', fit); return () => { o.disconnect(); document.fonts?.removeEventListener('loadingdone', fit); };
+  }, [children, max, stretch]);
+  return <span className="fit" ref={box}><span style={{ '--fs': `${size}px`, fontStretch: stretch ? `${stretch}%` : undefined } as CSSProperties} role={label ? 'img' : undefined} aria-label={label}>{children}</span></span>;
+}
+export const Head = ({ title, sub, hero, children }: { title: string; sub?: ReactNode; hero?: ReactNode; children?: ReactNode }) => <header className={`head ${hero ? 'has-hero' : ''}`}><div className="head-row"><div className="grow"><h1>{hero ? title : <Fit max={230}>{title}</Fit>}</h1>{sub && <p>{sub}</p>}</div>{children}</div>{hero && <div className="hero">{hero}</div>}</header>;
 export const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="field">{label}{children}</label>;
 export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return <div className="field"><span>{label}</span><div className="chips" role="radiogroup" aria-label={label}>{options.map(([v, l]) => <button type="button" key={v} role="radio" aria-checked={v === value} className="chip" onClick={() => onChange(v)}>{l}</button>)}</div></div>;
@@ -33,7 +43,7 @@ export const Lane = ({ n }: { n: number }) => lane(n);
 export const Meter = ({ label, value, of, text, area = '' }: { label: string; value: number; of: number; text: string; area?: string }) => <div className={`stroke meter ${area && `c-${area}`}`} role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={Math.round(of)}>{lane(of ? value / of : 0)}<span className="grow">{label}</span><span className="num">{text}</span></div>;
 /** Chalk dust, thrown once when something is finished. */
 export function Puff() {
-  const [bits] = useState(() => Array.from({ length: 30 }, () => ({ '--x': `${Math.random() * 100}%`, '--w': `${3 + Math.random() * 8}px`, '--dx': `${Math.random() * 60 - 20}px`, '--dy': `${(Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 55)}px`, animationDelay: `${Math.random() * 120}ms` }) as CSSProperties));
+  const [bits] = useState(() => Array.from({ length: 60 }, () => ({ '--x': `${Math.random() * 100}%`, '--w': `${5 + Math.random() * 16}px`, '--dx': `${Math.random() * 60 - 20}px`, '--dy': `${(Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 110)}px`, animationDelay: `${Math.random() * 120}ms` }) as CSSProperties));
   return <span className="puff" aria-hidden="true">{bits.map((b, i) => <i key={i} style={b} />)}</span>;
 }
 /** Line chart with its first and last values labelled. */

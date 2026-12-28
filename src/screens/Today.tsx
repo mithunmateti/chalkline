@@ -7,7 +7,7 @@ import { dailyNote } from '../lib/coach';
 import { AREAS, LIBRARY, SOCIAL_STEPS } from '../lib/plan';
 import { routineFor } from '../lib/workouts';
 import type { Area, Habit } from '../lib/types';
-import { Choice, Days, Field, Head, Lane, Meter, Num, Puff, Sheet, go, toast } from '../ui/kit';
+import { Choice, Days, Field, Fit, Head, Lane, Meter, Num, Puff, Sheet, go, toast } from '../ui/kit';
 
 export function Today() {
   const d = useStore((s) => s.data), [day, setDay] = useState(key()), [edit, setEdit] = useState<Habit | 'new' | null>(null), [burst, setBurst] = useState('');
@@ -16,7 +16,7 @@ export function Today() {
   const set = (h: Habit, v: number) => { act.check(h, v, day); setBurst(v >= h.target ? h.id : ''); };
   const inc = (h: Habit) => (h.target >= 20 ? 5 : 1);
   return <>
-    <Head title={day === today ? 'Today' : pretty(day, { weekday: 'long' })} sub={pretty(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })} hero={<><span className="display huge" style={{ fontStretch: `${50 + total}%` }} aria-label={`Day score ${total} of 100`}>{total}</span><p>{day === today ? dailyNote(d) : `out of 100 on ${pretty(day, { weekday: 'long' })}.`}</p></>}>
+    <Head title={day === today ? 'Today' : pretty(day, { weekday: 'long' })} sub={pretty(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })} hero={<><div className="display huge"><Fit max={420} stretch={50 + total} label={`Day score ${total} of 100`}>{String(total)}</Fit></div><p>{day === today ? dailyNote(d) : `out of 100 on ${pretty(day, { weekday: 'long' })}.`}</p></>}>
       <div className="row"><button className="icon" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))}><ChevronLeft /></button>{day !== today && <button className="btn quiet" onClick={() => setDay(today)}>Today</button>}<button className="icon" aria-label="Next day" disabled={day >= today} onClick={() => setDay(addDays(day, 1))}><ChevronRight /></button></div>
     </Head>
     <div className="split">
@@ -31,7 +31,7 @@ export function Today() {
         <button className="btn" style={{ justifySelf: 'start' }} onClick={() => setEdit('new')}><Plus size={18} />Add a habit</button>
       </section>
       <aside className="stack">
-        <section className="tight"><h2>Day score</h2>{parts.map((p, i) => <Meter key={p.label} label={p.label} value={p.earned} of={p.of} text={`${p.earned} of ${p.of}`} area={['mind', 'people', 'body'][p.label === 'Training' ? 2 : i]} />)}</section>
+        <section className="panel tight"><h2>Day score</h2>{parts.map((p, i) => <Meter key={p.label} label={p.label} value={p.earned} of={p.of} text={`${p.earned} of ${p.of}`} area={['mind', 'people', 'body'][p.label === 'Training' ? 2 : i]} />)}</section>
         {d.profile!.focus.includes('people') && <section className="slab full c-people"><div className="tight"><h3>Today’s social step</h3><p style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.35 }}>{SOCIAL_STEPS[parse(day).getDate() % SOCIAL_STEPS.length]}</p></div></section>}
         <ul className="rows">
           <li><div className="grow"><h3>Food</h3><p className="small soft num">{e.kcal} of {d.targets.kcal} kcal, {Math.round(e.p)} of {d.targets.p} g protein</p></div><button className="btn" onClick={() => go('food')}>Log food</button></li>

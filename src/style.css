@@ -105,6 +105,40 @@ dialog { border: 0; padding: 0; margin: auto; width: min(540px, calc(100vw - 32p
 .start.first { background: var(--ultra); color: #fff; overflow: hidden; } .start.first h1 { font-size: clamp(50px, 15.5vw, 118px); font-stretch: 118%; font-weight: 900; line-height: .9; letter-spacing: -.04em; } .start.first form { width: min(720px, 100%); } .start.first .lead { font-size: 19px; font-weight: 500; } .start.first :focus-visible { outline-color: #fff; } .start.first .btn.main { background: var(--people); border-color: var(--people); color: var(--ink); min-height: 56px; padding: 0 30px; font-size: 18px; } .start.first input { border-color: #fff; }
 .snap { display: grid; gap: 9px; margin-inline: calc(50% - 50vw) calc(var(--s4) * -1); } .snap i { position: relative; height: 20px; background: var(--pig); width: var(--w); transform-origin: left; animation: snap .5s cubic-bezier(.2, .9, .2, 1) backwards; animation-delay: var(--d); -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 27px) 100% no-repeat, url(./assets/dust-x.png) 100% 0 / 28px 160px repeat-y; mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 27px) 100% no-repeat, url(./assets/dust-x.png) 100% 0 / 28px 160px repeat-y; } @keyframes snap { from { transform: scaleX(0) } }
 
+/* In light mode the page colour floods the whole screen. Dark mode keeps an ink ground under a flooded header. */
+:root[data-theme='light'] main {
+  background: var(--pig); color: var(--text); --bg: var(--pig); --text: var(--on-pig); --soft: var(--on-pig); --field: var(--on-pig); --bad: var(--on-pig); --good: var(--on-pig);
+  --line: color-mix(in srgb, var(--on-pig) 28%, var(--pig)); --sunk: color-mix(in srgb, #fff 30%, var(--pig)); --surface: #fff; --act: var(--ink); --on-act: #fff;
+}
+:root[data-theme='light'] main.c-ultra, :root[data-theme='light'] main.first { --act: var(--people); --on-act: var(--ink); --sunk: color-mix(in srgb, var(--ink) 45%, var(--pig)); }
+:root[data-theme='light'] main .head { margin-bottom: var(--s5); } :root[data-theme='light'] main .head::after { display: none; }
+main :is(input:not([type=checkbox], [type=range], [type=file]), select, textarea) { color: var(--ink); background: #fff; border-color: var(--ink); border-width: 3px; color-scheme: light; } main ::placeholder { color: #5A5180; }
+.head .btn.main { background: var(--act); border-color: var(--act); color: var(--on-act); }
+main .chip { border-width: 3px; } main .chip:is([aria-pressed=true], [aria-checked=true]) { background: var(--act); border-color: var(--act); color: var(--on-act); }
+.set .tick[aria-pressed=true] { background: var(--people); border-color: var(--people); color: var(--ink); }
+/* Panels and dialogs are always solid ink, so the pigments inside them glow. */
+:root main .panel, :root dialog { background: var(--ink); color: #fff; --bg: #281C5E; --text: #fff; --soft: #CFC7F2; --sunk: #281C5E; --line: #3B2D7A; --field: #A79DD8; --act: var(--people); --on-act: var(--ink); --bad: #FF9C9C; --good: #35D69D; }
+:root[data-theme='dark'] main .panel, :root[data-theme='dark'] dialog { background: #281C5E; --bg: #160D3B; --sunk: #160D3B; }
+.c-ultra .panel { --pig: var(--mind); --on-pig: var(--ink); }
+.note.err { background: var(--ink) !important; color: #FF9C9C; }
+
+.fit { display: flex; width: 100%; min-width: 0; overflow-x: clip; } .fit > span { display: inline-block; white-space: nowrap; font-size: var(--fs, 64px); }
+.head h1 .fit > span { line-height: .92; letter-spacing: -.04em; } .has-hero h1 { font-size: clamp(30px, 4vw, 44px); } .head p { font-weight: 600; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-top: var(--s3); } .hero > p { font-size: clamp(20px, 2.6vw, 30px); font-weight: 650; line-height: 1.25; max-width: 32ch; } .huge { font-size: inherit; } .huge .fit > span { line-height: .8; letter-spacing: -.045em; transition: font-stretch .8s cubic-bezier(.2, 1.5, .4, 1); }
+h2 { font-size: 30px; font-weight: 880; } .btn { min-height: 54px; border-width: 3px; border-radius: 27px; font-weight: 800; } main, dialog { overflow-wrap: anywhere; } .lead-slab h2 { font-size: clamp(28px, min(9.6vw, 4vw + 22px), 68px); font-stretch: 118%; font-weight: 900; line-height: .96; color: var(--people); }
+
+/* Habits and menus are bands of colour stacked with no gaps. */
+.day:has(.task) { gap: 5px; border-radius: 30px; overflow: hidden; } .task { border-radius: 0; min-height: 124px; padding-block: var(--s4); } .task .name { font-size: clamp(25px, 2.5vw, 34px); font-weight: 900; font-stretch: 92%; line-height: 1; } .task .meta { font-size: 15px; font-weight: 650; margin-top: 4px; }
+.day > .panel { border-radius: 0; } .tick { width: 62px; height: 62px; border-width: 4px; }
+.bands { display: grid; gap: 0 !important; border-radius: 30px; overflow: hidden; } .bands .pick { border: 0; border-radius: 0; background: var(--pig); min-height: 112px; padding: var(--s4) var(--s5); gap: var(--s5); } .bands .pick strong { font-size: clamp(26px, 3.4vw, 44px); font-weight: 900; line-height: 1; } .bands .pick:hover { background: color-mix(in srgb, var(--pig) 80%, #fff); } .bands .pick:focus-visible { outline-color: var(--ink); outline-offset: -6px; }
+.ask.bands { max-width: none; }
+.slab h3 { font-size: 26px; font-weight: 900; line-height: 1; } main .slab { background: color-mix(in srgb, var(--pig) 45%, #fff); } main .slab.full { background: var(--pig); }
+.meter { min-height: 56px; font-weight: 800; font-size: 17px; }
+.snap { gap: 0; } .snap i { height: clamp(34px, 6.2vh, 60px); } .start.first h1 { font-size: inherit; } .start.first h1 .fit > span { line-height: .9; } .start h1 { font-weight: 900; } .start:not(.first) h1 { font-size: clamp(44px, 8vw, 76px); line-height: .94; }
+.start .pick { min-height: 88px; } .start .pick strong { font-size: 25px; font-weight: 900; } .start .pick[aria-pressed=true] { border-color: #fff; border-width: 5px; } .pick:disabled { opacity: .8; }
+.compose { background: var(--bg); max-width: none; }
+:root[data-theme='light'] .msg.coach > p { background: #fff; color: var(--ink); } .msg.you { background: var(--ink); color: #fff; } :root[data-theme='dark'] .msg.you { background: var(--pig); color: var(--on-pig); }
+
 @media (max-width: 860px) {
   .app { display: block; } .nav { display: none; } .split { grid-template-columns: minmax(0, 1fr); }
   main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); } .head { padding-top: calc(var(--s5) + env(safe-area-inset-top)); } .panel, .slab { padding: 20px; border-radius: 26px; }
@@ -115,3 +149,9 @@ dialog { border: 0; padding: 0; margin: auto; width: min(540px, calc(100vw - 32p
 }
 @media (max-width: 420px) { .between, .panel .row { flex-wrap: wrap; } .rows .btn { padding: 0 14px; } .task { padding-left: var(--s4); } .task .icon { width: 42px; height: 42px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .puff { display: none; } }
+@media (max-width: 860px) {
+  .day:has(.task), .bands { margin-inline: calc(var(--gut) * -1); border-radius: 0; } .task { padding-inline: var(--gut) var(--s3); }
+  main { min-height: 100dvh; } .head:not(.has-hero) .head-row > .grow { flex-basis: 100%; } .compose { margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); }
+  .bottom { border-radius: 0; } .bottom button[aria-current] { font-size: 13px; } main .panel { margin-inline: calc(var(--gut) * -1 + 8px); }
+}
+@media (max-width: 360px) { h2 { font-size: 25px; } .task .icon { width: 38px; height: 38px; } .tick { width: 50px; height: 50px; } .task .name { font-size: 22px; } }
