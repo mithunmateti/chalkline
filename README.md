@@ -24,6 +24,11 @@ The sections below are only for people who want separate installable apps.
 - **iPhone:** on a Mac with Xcode (free), run `npm install && npm run build && npx cap sync ios`, open `ios/App`, choose your own Apple ID as the team and press Run. With a free Apple ID the app has to be reinstalled every 7 days.
 - **Either, without building:** host the `dist` folder on any free static host with HTTPS, open it on the phone and choose "Add to Home Screen". A page on HTTPS can't reach a home server on plain HTTP, so use the native app for friends, or put the server behind HTTPS.
 
+## Coach tools
+
+- **Voice:** records up to a minute and measures pace, pauses, tone and volume on the device. No key needed, and the recording isn't kept. It can't hear words, so it doesn't count fillers like "um".
+- **Outfit and physique:** read a photo with the AI you connect below. Your head is covered on the device first, and you see the exact picture before it is sent. Only the written result is kept. Physique is for adults and gives training advice, never a score. With Google Gemini, outfit is for adults too, because of Google's age rule.
+
 ## Suggestions
 
 The first setup question asks whether you're a school student, a college student, working, or something else. Workers also say when they work and what the work is like; the app never asks for a job title. The starting plan and the "Suggested for you" list on Home are picked from that and from your chosen areas. It all runs on the device, with no AI. To add a suggestion, edit `src/lib/suggest.ts`.

@@ -30,3 +30,15 @@ it('combines separate logs without doubling habits', () => {
 it('encrypts, and only the same token opens it', async () => {
   const log: Log = track({}, base(), 1), s = await seal('ghp_one', log); expect(s).not.toContain('habit'); expect(await unseal('ghp_one', s)).toEqual(log); await expect(unseal('ghp_two', s)).rejects.toThrow('same token'); await expect(unseal('ghp_one', s.slice(0, -6) + 'AAAA==')).rejects.toThrow(); expect(strip(base())).toHaveProperty('profile');
 });
+describe('records an older version doesn’t know', () => {
+  const review = { id: 'r1', date: '2026-03-01', kind: 'voice' as const, score: 80, parts: [] }, d = { ...emptyData(), reviews: [review] };
+  it('survive a device that reports them as deleted, whichever way they merge', () => {
+    const mine = track({}, d, 10), old = { ...mine, 'reviews/r1': { t: 99, v: null } };
+    expect(equal(merge(mine, old), mine)).toBe(true); expect(equal(merge(old, mine), mine)).toBe(true); expect(rebuild(merge(old, mine), emptyData()).reviews).toEqual([review]);
+  });
+  it('stay deleted once really deleted', () => {
+    const mine = track({}, d, 10), gone = track(mine, { ...d, reviews: [{ ...review, gone: true as const }] }, 20);
+    expect(rebuild(merge(mine, gone), d).reviews[0].gone).toBe(true);
+  });
+  it('are passed along when they come from a newer version', () => { const log = { ...track({}, d, 10), 'later/x': { t: 5, v: 1 } }; expect(track(log, d, 20)['later/x']).toEqual({ t: 5, v: 1 }); });
+});

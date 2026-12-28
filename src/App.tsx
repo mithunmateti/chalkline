@@ -4,11 +4,11 @@ import { useStore } from './lib/store';
 import { scheduleNative, watchReminders } from './lib/platform';
 import { keepSynced } from './lib/sync';
 import { PARENT, Toaster, go, useNav } from './ui/kit';
-import { Today } from './screens/Today'; import { Train } from './screens/Train'; import { Food } from './screens/Food'; import { Chat, Coach } from './screens/Coach'; import { Posture } from './screens/Posture'; import { Focus } from './screens/Focus'; import { Goals } from './screens/Goals'; import { Friends } from './screens/Friends'; import { Progress } from './screens/Progress'; import { Rank } from './screens/Rank'; import { Settings } from './screens/Settings'; import { Start } from './screens/Start';
+import { Today } from './screens/Today'; import { Train } from './screens/Train'; import { Food } from './screens/Food'; import { Chat, Coach } from './screens/Coach'; import { Posture } from './screens/Posture'; import { Focus } from './screens/Focus'; import { Goals } from './screens/Goals'; import { Friends } from './screens/Friends'; import { Progress } from './screens/Progress'; import { Rank } from './screens/Rank'; import { Outfit, Physique } from './screens/PhotoTool'; import { Voice } from './screens/Voice'; import { Settings } from './screens/Settings'; import { Start } from './screens/Start';
 
 const TABS = [['today', 'Home', House], ['train', 'Workout', Dumbbell], ['focus', 'Focus', FocusIcon], ['coach', 'Coach', MessageCircle], ['friends', 'Community', Users]] as const;
 const REST = [['food', 'Food', Utensils], ['posture', 'Posture', PersonStanding], ['goals', 'Goals', Flag], ['rank', 'Rank', Trophy], ['progress', 'Progress', ChartColumn], ['setup', 'Settings', Cog]] as const;
-const SCREENS: Record<string, () => ReactNode> = { today: Today, train: Train, focus: Focus, coach: Coach, friends: Friends, food: Food, posture: Posture, goals: Goals, rank: Rank, progress: Progress, setup: Settings, chat: Chat };
+const SCREENS: Record<string, () => ReactNode> = { today: Today, train: Train, focus: Focus, coach: Coach, friends: Friends, food: Food, posture: Posture, outfit: Outfit, physique: Physique, voice: Voice, goals: Goals, rank: Rank, progress: Progress, setup: Settings, chat: Chat };
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? <div className="stack" style={{ paddingTop: 32 }}><h1>This page stopped working</h1><p>Your log is safe. Reload to carry on.</p><button className="btn main" style={{ justifySelf: 'start' }} onClick={() => location.reload()}>Reload</button></div> : this.props.children; } }
 export function App() {
   const at = useNav((s) => s.at), d = useStore((s) => s.data), main = useRef<HTMLElement>(null), first = useRef(true);
@@ -20,7 +20,7 @@ export function App() {
   if (!d.profile) return <><Start /><Toaster /></>;
   const here = SCREENS[at] ? at : 'today', Screen = SCREENS[here], tab = PARENT[here] ?? here;
   const item = ([id, l, I]: (typeof TABS)[number] | (typeof REST)[number], on: string) => <button key={id} aria-current={id === on ? 'page' : undefined} onClick={() => go(id)}><I size={21} strokeWidth={1.8} aria-hidden="true" />{l}</button>;
-  return <div className="app"><nav className="nav" aria-label="Main"><div className="brand"><svg width="16" height="28" viewBox="0 0 18 30" aria-hidden="true"><path d="M8 0h2v10H8z" fill="currentColor" /><path d="M1 10h16l-3 8-5 12-5-12z" fill="var(--green)" /></svg>Chalkline</div>{TABS.map((t) => item(t, here === 'chat' ? 'coach' : here))}<hr />{REST.map((t) => item(t, here))}</nav>
+  return <div className="app"><nav className="nav" aria-label="Main"><div className="brand"><svg width="16" height="28" viewBox="0 0 18 30" aria-hidden="true"><path d="M8 0h2v10H8z" fill="currentColor" /><path d="M1 10h16l-3 8-5 12-5-12z" fill="var(--green)" /></svg>Chalkline</div>{TABS.map((t) => item(t, ['chat', 'outfit', 'physique', 'voice'].includes(here) ? 'coach' : here))}<hr />{REST.map((t) => item(t, here))}</nav>
     <main ref={main} tabIndex={-1}><Guard key={here}><Screen /></Guard></main>
     <nav className="bottom" aria-label="Main">{TABS.map((t) => item(t, tab))}</nav><Toaster /></div>;
 }

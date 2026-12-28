@@ -8,7 +8,8 @@ import { targetsFor } from '../src/lib/plan';
 import { TIPS, startPlan, tipsFor } from '../src/lib/suggest';
 import { macros, parseMeal, searchFoods } from '../src/lib/foods';
 import { analyse, fromLevel, fromVertical, type Pt } from '../src/lib/posture';
-import { context, deviceCoach, parseScan } from '../src/lib/coach';
+import { measure, reviewVoice } from '../src/lib/voice';
+import { context, deviceCoach, parseReview, parseScan } from '../src/lib/coach';
 import { ROUTINES, routineFor } from '../src/lib/workouts';
 
 const P: Profile = { name: 'A', age: 25, sex: 'male', heightCm: 180, weightKg: 80, activity: 1, aim: 'maintain', focus: ['body'], trainDays: [1, 3, 5], units: 'metric' };
@@ -130,4 +131,35 @@ describe('suggestions', () => {
   it('offers everything made for the group before any general habit', () => { for (const life of ['school', 'college', 'work'] as const) { const own = tipsFor({ ...P, life, hours: 'varies', load: 'mix', focus: ['work'] }).map((t) => !!t.fit.life); expect(own.lastIndexOf(true)).toBeLessThan(own.indexOf(false)); } });
   it('has names that fit the habit form and appear once', () => { expect(new Set(TIPS.map((t) => t.name)).size).toBe(TIPS.length); expect(TIPS.every((t) => t.name.length <= 60 && t.days!.length > 0)).toBe(true); });
   it('starts each group on a different plan', () => { const plans = (['school', 'college', 'work'] as const).map((life) => startPlan({ ...P, life, hours: 'day', load: 'feet', focus: ['body', 'work'] })); expect(new Set(plans.map((x) => JSON.stringify(x))).size).toBe(3); expect(plans.every((x) => x.length <= 6 && x[0].name === 'Drink water')).toBe(true); });
+});
+
+describe('voice', () => {
+  const RATE = 16000;
+  /** Buzzes shaped like syllables: `per` a second, in phrases with silence between them. */
+  const talk = ({ per = 3.5, phrase = 3, gap = 0.6, count = 5, hz = 130, swing = 4, fade = 0 } = {}) => {
+    const out: number[] = []; let ph = 0;
+    for (let k = 0; k < count; k++) { for (let i = 0; i < phrase * RATE; i++) { const t = i / RATE, f = hz * 2 ** ((swing * Math.sin(2 * Math.PI * 0.4 * (t + k))) / 12); ph += f / RATE; const env = 0.05 + 0.95 * Math.sin(Math.PI * ((t * per) % 1)) ** 2, loud = 0.4 * 10 ** ((-fade * (k + t / phrase)) / count / 20); let v = 0; for (let h = 1; h <= 8; h++) v += Math.sin(2 * Math.PI * h * ph) / h; out.push(v * env * loud * 0.4); } if (k < count - 1) for (let i = 0; i < gap * RATE; i++) out.push(Math.sin(i * 7919) * 0.0005); }
+    return Float32Array.from(out);
+  };
+  it('hears pace, pauses and tone close to what was made', () => {
+    const m = measure(talk(), RATE)!; expect(m.pauses).toBe(4); expect(m.longest).toBeGreaterThan(0.45); expect(m.longest).toBeLessThan(0.9);
+    const made = ((3.5 * 15) / m.seconds) * 60 / 1.4; expect(Math.abs(m.wpm - made) / made).toBeLessThan(0.15); expect(m.range).toBeGreaterThan(2); expect(m.range).toBeLessThan(3.6);
+    expect(measure(talk({ per: 5.5 }), RATE)!.wpm).toBeGreaterThan(m.wpm * 1.3); expect(measure(talk({ swing: 0 }), RATE)!.range).toBeLessThan(0.4); expect(measure(talk({ hz: 220 }), 16000)!.range).toBeGreaterThan(2);
+  });
+  it('marks down what it should, and says which', () => {
+    const score = (o: object, name: string) => { const r = reviewVoice(talk(o), RATE); if (!r.ok) throw new Error(r.reason); return r.parts.find((p) => p.name === name)!.score!; };
+    expect(score({}, 'Tone')).toBeGreaterThan(85); expect(score({ swing: 0 }, 'Tone')).toBeLessThan(45); expect(score({ gap: 4 }, 'Pauses')).toBeLessThan(65); expect(score({ gap: 0 }, 'Pauses')).toBeLessThan(75); expect(score({}, 'Volume')).toBe(100); expect(score({ fade: 18 }, 'Volume')).toBeLessThan(65);
+  });
+  it('refuses silence, noise and very short takes', () => {
+    expect(reviewVoice(new Float32Array(RATE * 12), RATE).ok).toBe(false); expect(reviewVoice(new Float32Array(0), RATE).ok).toBe(false); expect(reviewVoice(talk({ count: 1 }), RATE).ok).toBe(false);
+    let seed = 7; const noise = Float32Array.from({ length: RATE * 12 }, () => ((seed = (seed * 48271) % 2147483647) / 2147483647 - 0.5) * 0.4), hum = Float32Array.from({ length: RATE * 12 }, (_, i) => Math.sin((2 * Math.PI * 100 * i) / RATE) * 0.2);
+    expect(reviewVoice(noise, RATE).ok).toBe(false); expect(reviewVoice(hum, RATE).ok).toBe(false);
+  });
+});
+describe('photo feedback', () => {
+  it('keeps only what was asked for', () => {
+    expect(parseReview('outfit', 'Sure! {"ok":true,"parts":[{"name":"Fit","score":140,"note":"Good."},{"name":"Colour","score":50,"note":"Ok."},{"name":"Body","score":"x","note":"no"}],"tip":"Roll the cuffs."}')).toEqual({ parts: [{ name: 'Fit', note: 'Good.', score: 100 }, { name: 'Colour', note: 'Ok.', score: 50 }], tip: 'Roll the cuffs.', score: 75 });
+    const p = parseReview('physique', '{"ok":true,"score":40,"parts":[{"name":"Back","value":"Build next","score":20,"note":"Rows."},{"name":"Looks","value":"Bad","note":"x"}]}')!; expect(p).toEqual({ parts: [{ name: 'Back', note: 'Rows.', value: 'Build next' }] });
+    for (const bad of ['', 'no', '{"ok":false}', '{"ok":true,"parts":[]}', '{"parts":"x"}']) expect(parseReview('outfit', bad)).toBeNull();
+  });
 });

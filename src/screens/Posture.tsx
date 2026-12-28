@@ -1,18 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ImageUp, Trash2 } from 'lucide-react';
-import type { PoseLandmarker } from '@mediapipe/tasks-vision';
 import { act, useStore } from '../lib/store';
 import { key, pretty } from '../lib/dates';
 import { type Result, analyse } from '../lib/posture';
 import { Choice, Head, Line, go, toast } from '../ui/kit';
 import { shrink } from '../ui/image';
-
-let model: Promise<PoseLandmarker> | null = null;
-/** The model ships with the app and runs here. Photos never leave the device. */
-const getModel = () => (model ??= import('@mediapipe/tasks-vision').then(({ PoseLandmarker }) => {
-  const at = (f: string) => new URL(`./pose/${f}`, document.baseURI).toString();
-  return PoseLandmarker.createFromOptions({ wasmLoaderPath: at('vision_wasm_internal.js'), wasmBinaryPath: at('vision_wasm_internal.wasm') }, { baseOptions: { modelAssetPath: at('pose_landmarker_lite.task'), delegate: 'CPU' }, runningMode: 'IMAGE', numPoses: 1 });
-}).catch((e) => { model = null; throw e; }));
+import { getModel } from '../ui/pose';
 
 export function Posture() {
   const checks = useStore((s) => s.data.posture), [view, setView] = useState<'side' | 'front'>('side'), [busy, setBusy] = useState(false), [res, setRes] = useState<Result | null>(null), [err, setErr] = useState(''), [cam, setCam] = useState<MediaStream | null>(null), [count, setCount] = useState(0), video = useRef<HTMLVideoElement>(null), box = useRef<HTMLDivElement>(null), stream = useRef<MediaStream | null>(null), timer = useRef(0);

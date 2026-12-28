@@ -6,7 +6,8 @@ import type { Data } from './types';
  * A null value marks something deleted. Coach chat and the colour theme stay on each device.
  */
 export type Log = Record<string, { t: number; v: unknown }>;
-const LISTS = ['habits', 'meals', 'workouts', 'goals', 'focus', 'posture'] as const;
+const LISTS = ['habits', 'meals', 'workouts', 'goals', 'focus', 'posture', 'reviews'] as const;
+const KINDS = new Set<string>([...LISTS, 'profile', 'targets', 'checks', 'weights', 'blocklist']);
 
 export function flatten(d: Data): Record<string, unknown> {
   const out: Record<string, unknown> = { targets: d.targets };
@@ -28,13 +29,16 @@ const same = (a: unknown, b: unknown): boolean => {
 export function track(log: Log, d: Data, now = Date.now()): Log {
   const flat = flatten(d), next: Log = { ...log };
   for (const [k, v] of Object.entries(flat)) if (!log[k] || !same(log[k].v, v)) next[k] = { t: Math.max(now, (log[k]?.t ?? 0) + 1), v };
-  for (const k of Object.keys(log)) if (log[k].v !== null && !(k in flat)) next[k] = { t: Math.max(now, log[k].t + 1), v: null };
+  for (const k of Object.keys(log)) if (log[k].v !== null && !(k in flat) && KINDS.has(k.split('/')[0])) next[k] = { t: Math.max(now, log[k].t + 1), v: null };
+  // Records of a kind this version doesn't know belong to a newer one, and are passed along untouched.
   return next;
 }
 export function merge(a: Log, b: Log): Log {
   const out: Log = { ...a };
   for (const [k, y] of Object.entries(b)) {
     const x = out[k];
+    // Versions from before reviews existed report them as deleted. Real deletions carry a `gone` mark instead.
+    if (k.startsWith('reviews/') && x && (x.v === null) !== (y.v === null)) { if (x.v === null) out[k] = y; continue; }
     // A tie is settled by content, so both devices settle it the same way.
     if (!x || y.t > x.t || (y.t === x.t && !same(x.v, y.v) && JSON.stringify(y.v) > JSON.stringify(x.v))) out[k] = y;
   }

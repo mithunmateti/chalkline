@@ -22,6 +22,9 @@ export interface Goal { id: string; title: string; why: string; due: string; uni
 export interface FocusSession { id: string; date: string; planned: number; minutes: number; label: string; finished: boolean }
 export interface PostureMetric { key: string; label: string; degrees: number; score: number; note: string }
 export interface PostureCheck { id: string; date: string; view: 'side' | 'front'; score: number; metrics: PostureMetric[] }
+export interface ReviewPart { name: string; note: string; score?: number; value?: string }
+/** A finished outfit, physique or voice check. `gone` marks one that was deleted. */
+export interface Review { id: string; date: string; kind: 'outfit' | 'physique' | 'voice'; score?: number; parts: ReviewPart[]; tip?: string; gone?: true }
 export interface CoachAction { label: string; kind: 'habit' | 'go'; habit?: { name: string; area: Area; target: number; unit: string }; to?: string }
 export interface Message { id: string; from: 'you' | 'coach'; text: string; actions?: CoachAction[]; source?: string }
 export interface Targets { kcal: number; p: number; c: number; f: number }
@@ -38,6 +41,7 @@ export interface Data {
   goals: Goal[];
   focus: FocusSession[];
   posture: PostureCheck[];
+  reviews: Review[];
   weights: { date: string; kg: number }[];
   messages: Message[];
   blocklist: string[];

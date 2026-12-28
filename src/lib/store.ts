@@ -1,11 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { AiSettings, Data, Habit, Profile, ServerSettings } from './types';
+import type { AiSettings, Data, Habit, Profile, Review, ServerSettings } from './types';
 import { key, uid } from './dates';
 import { type Seed, targetsFor, toHabit } from './plan';
 
 export const emptyData = (): Data => ({
-  profile: null, targets: { kcal: 2200, p: 120, c: 270, f: 68 }, habits: [], checks: {}, meals: [], workouts: [], goals: [], focus: [], posture: [], weights: [], messages: [],
+  profile: null, targets: { kcal: 2200, p: 120, c: 270, f: 68 }, habits: [], checks: {}, meals: [], workouts: [], goals: [], focus: [], posture: [], reviews: [], weights: [], messages: [],
   blocklist: ['Instagram', 'TikTok', 'YouTube'], theme: 'auto',
 });
 interface Store {
@@ -24,10 +24,12 @@ export const useStore = create<Store>()(persist((set) => ({
   replace: (d, changedAt = Date.now()) => set({ data: { ...emptyData(), ...d }, changedAt }),
   setAi: (a) => set((s) => ({ ai: { ...s.ai, ...a } })),
   setServer: (x) => set((s) => ({ server: { ...s.server, ...x } })),
-}), { name: 'chalkline', version: 1 }));
+}), { name: 'chalkline', version: 1,
+  // Logs saved by an older version lack newer lists, so those start empty.
+  merge: (old, now) => { const o = old as Partial<Store> | undefined; return { ...now, ...o, data: { ...now.data, ...o?.data } }; } }));
 
 const change = (fn: (d: Data) => Partial<Data>) => useStore.getState().set(fn);
-type ListKey = 'meals' | 'workouts' | 'goals' | 'focus' | 'posture' | 'messages';
+type ListKey = 'meals' | 'workouts' | 'goals' | 'focus' | 'posture' | 'reviews' | 'messages';
 export const act = {
   start: (p: Profile, seeds: Seed[]) => change(() => ({ profile: p, targets: targetsFor(p), habits: seeds.map(toHabit), weights: [{ date: key(), kg: p.weightKg }] })),
   profile: (p: Profile) => change((d) => ({ profile: p, targets: targetsFor(p), weights: p.weightKg === d.profile?.weightKg ? d.weights : weigh(d, p.weightKg) })),
@@ -39,6 +41,8 @@ export const act = {
   add: <K extends ListKey>(k: K, item: Omit<Data[K][number], 'id'>) => change((d) => ({ [k]: [...d[k], { ...item, id: uid() }] }) as Partial<Data>),
   update: <K extends ListKey>(k: K, id: string, patch: Partial<Data[K][number]>) => change((d) => ({ [k]: (d[k] as { id: string }[]).map((x) => (x.id === id ? { ...x, ...patch } : x)) }) as Partial<Data>),
   remove: (k: ListKey, id: string) => change((d) => ({ [k]: (d[k] as { id: string }[]).filter((x) => x.id !== id) }) as Partial<Data>),
+  /** The contents go, and an empty marker stays, so another device still running an older version can't bring it back or wipe the rest. */
+  hideReview: (r: Review) => act.update('reviews', r.id, { gone: true, parts: [], score: undefined, tip: undefined }),
   set: change,
 };
 const weigh = (d: Data, kg: number) => [...d.weights.filter((w) => w.date !== key()), { date: key(), kg }];

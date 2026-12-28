@@ -30,7 +30,9 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Used for posture checks. Photos stay on this phone.</string>
+	<string>Used for posture, food, outfit and physique photos. Posture photos stay on this phone. The others go to the AI service you choose.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Used for voice practice. Recordings stay on this phone.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Used to reach your own sync server at home.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

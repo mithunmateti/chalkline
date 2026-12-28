@@ -1,4 +1,4 @@
-import type { AiSettings, CoachAction, Data, Meal } from './types';
+import type { AiSettings, CoachAction, Data, Meal, Review, ReviewPart } from './types';
 import { key, lastDays, weekday } from './dates';
 import { amount, consistency, dayScore, dueOn, eaten, isDone, streak } from './score';
 import { FOODS, macros } from './foods';
@@ -121,6 +121,31 @@ export async function scanFood(ai: AiSettings, image: string, mime: string): Pro
   const items = parseScan(await callModel(ai, 'You estimate nutrition from meal photos. Answer only with JSON.', [{ role: 'user', parts: [{ image, mime }, { text: 'List each food you can see with an estimated portion. JSON array of {"name": "food, portion in g", "kcal": number, "p": grams protein, "c": grams carbs, "f": grams fat}. Empty array if there is no food.' }] }]));
   if (!items.length) throw new Error('No food found in that photo. Try a brighter shot from above, or type the meal instead.');
   return items;
+}
+const PHOTO = {
+  outfit: 'You are a stylist. Judge only the clothes: never the body, face, weight, attractiveness, age, gender or ethnicity. Be kind, specific and practical, and suggest changes that cost little. Answer only with JSON.',
+  physique: 'You are a strength coach looking at an adult’s training photo. Talk only about muscle groups and what to train. Never estimate weight, body fat or attractiveness, never comment on looks, never suggest dieting, and never diagnose. Be encouraging. If the person could be under 18, is undressed beyond sportswear or swimwear, or is not clearly visible, answer {"ok": false}. Answer only with JSON.',
+};
+const PHOTO_ASK = {
+  outfit: 'Rate this outfit. JSON: {"ok": true, "parts": [{"name": "Fit", "score": 0-100, "note": "one short sentence"}, {"name": "Colour", ...}, {"name": "Occasion", ...}], "tip": "the one change that would help most"}. {"ok": false} if there is no outfit to see.',
+  physique: 'For each muscle group you can see clearly, pick one level. JSON: {"ok": true, "parts": [{"name": "Shoulders", "value": "Strong" or "Steady" or "Build next", "note": "one short sentence with an exercise"}], "tip": "what to focus on for the next month"}. Use 3 to 6 groups. {"ok": false} if you can’t tell.',
+};
+export type PhotoReview = Pick<Review, 'score' | 'parts' | 'tip'>;
+/** Keeps only what was asked for, whatever the model sends back. */
+export function parseReview(kind: 'outfit' | 'physique', text: string): PhotoReview | null {
+  let j: { ok?: unknown; parts?: unknown; tip?: unknown };
+  try { j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { return null; }
+  if (j.ok === false || !Array.isArray(j.parts)) return null;
+  const LEVELS = ['Strong', 'Steady', 'Build next'];
+  const parts = (j.parts as Record<string, unknown>[]).filter((p) => p && typeof p.name === 'string' && p.name.trim() && typeof p.note === 'string' && (kind === 'outfit' ? typeof p.score === 'number' && isFinite(p.score) : LEVELS.includes(p.value as string)))
+    .slice(0, 6).map((p) => ({ name: String(p.name).slice(0, 40), note: String(p.note).slice(0, 240), ...(kind === 'outfit' ? { score: Math.round(Math.min(100, Math.max(0, p.score as number))) } : { value: p.value as string }) }) as ReviewPart);
+  if (!parts.length) return null;
+  return { parts, ...(typeof j.tip === 'string' && j.tip ? { tip: j.tip.slice(0, 300) } : {}), ...(kind === 'outfit' ? { score: Math.round(parts.reduce((a, p) => a + p.score!, 0) / parts.length) } : {}) };
+}
+export async function reviewPhoto(ai: AiSettings, kind: 'outfit' | 'physique', image: string, mime: string, occasion = ''): Promise<PhotoReview> {
+  const r = parseReview(kind, await callModel(ai, PHOTO[kind], [{ role: 'user', parts: [{ image, mime }, { text: PHOTO_ASK[kind] + (occasion ? ` The occasion, in the wearer’s words: ${JSON.stringify(occasion)}.` : '') }] }]));
+  if (!r) throw new Error(kind === 'outfit' ? 'The AI couldn’t judge that photo. Try a full-length one in good light.' : 'The AI couldn’t judge that photo. Try good light, a plain background and sportswear.');
+  return r;
 }
 /** Open Food Facts is a free, open product database. */
 export async function lookupBarcode(code: string): Promise<{ name: string; per100: ScanItem; serving: number }> {

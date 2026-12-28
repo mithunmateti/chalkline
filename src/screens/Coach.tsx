@@ -5,22 +5,27 @@ import { aiReady, ask, dailyNote } from '../lib/coach';
 import { key, lastDays, pretty } from '../lib/dates';
 import { consistency, dayScore, eaten } from '../lib/score';
 import { firstDay } from '../lib/rank';
-import type { CoachAction } from '../lib/types';
+import type { CoachAction, Review } from '../lib/types';
 import { Choice, Head, Line, askCoach, go, toast, useNav } from '../ui/kit';
 import { Art } from '../ui/art';
 
+type Tile = [string, string, string, string, string | undefined, () => void];
 type Span = 'week' | 'month' | 'all';
 export function Coach() {
   const d = useStore((s) => s.data), [span, setSpan] = useState<Span>('month');
-  const social = d.habits.filter((h) => !h.archived && h.area === 'people').map((h) => consistency(d, h)).filter((x) => x !== null), goals = d.goals.filter((g) => !g.doneOn).length, meals = eaten(d, key());
+  const social = d.habits.filter((h) => !h.archived && h.area === 'people').map((h) => consistency(d, h)).filter((x) => x !== null), meals = eaten(d, key());
   const pct = (n: number) => String(Math.round(n * 100));
-  const tiles: [string, string, string, string, string | undefined, () => void][] = [
-    ['posture', 'Posture', 'Check your alignment', 'mind', d.posture.at(-1)?.score.toString(), () => go('posture')],
+  const last = (k: Review['kind']) => d.reviews.filter((r) => r.kind === k && !r.gone).at(-1)?.score?.toString();
+  const tiles: Tile[] = [
+    ...(d.profile!.age >= 18 ? [['physique', 'Physique', 'See what to train next', 'sky', undefined, () => go('physique')] as Tile] : []),
     ['food', 'Food', 'Log or scan a meal', 'food', meals.kcal ? `${pct(meals.kcal / d.targets.kcal)}%` : undefined, () => go('food')],
-    ['social', 'Social', 'One small step today', 'looks', social.length ? pct(social.reduce((a, x) => a + x, 0) / social.length) : undefined, () => askCoach('Help me be more social')],
-    ['goals', 'Goals', 'A number and a date', 'body', goals ? `${goals} open` : undefined, () => go('goals')],
+    ['posture', 'Posture', 'Check your alignment', 'mind', d.posture.at(-1)?.score.toString(), () => go('posture')],
+    ['outfit', 'Outfit', 'Get your look rated', 'looks', last('outfit'), () => go('outfit')],
+    ['voice', 'Voice', 'Practise speaking', 'work', last('voice'), () => go('voice')],
+    ['chat', 'Chat', 'Ask about anything', 'people', undefined, () => go('chat')],
+    ['social', 'Social', 'One small step today', 'green', social.length ? pct(social.reduce((a, x) => a + x, 0) / social.length) : undefined, () => askCoach('Help me be more social')],
     ['sleep', 'Sleep', 'Wind down properly', 'work', undefined, () => askCoach('How do I sleep better?')],
-    ['chat', 'Chat', 'Ask about anything', 'green', undefined, () => go('chat')],
+    ...(d.profile!.age < 18 ? [['goals', 'Goals', 'A number and a date', 'body', undefined, () => go('goals')] as Tile] : []),
   ];
   const first = firstDay(d), days = lastDays(span === 'week' ? 7 : span === 'month' ? 28 : 364).filter((x) => x >= first), size = Math.max(1, Math.ceil(days.length / 12));
   // Longer spans are averaged into at most twelve points, so the line stays readable.
