@@ -2,6 +2,9 @@ name: Web app
 on:
   push: { branches: [main] }
   workflow_dispatch:
+  # If Pages is set to publish from a branch, GitHub overwrites the app with raw source after each push.
+  # Publishing again once that finishes puts the app back.
+  workflow_run: { workflows: ['pages build and deployment'], types: [completed] }
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
