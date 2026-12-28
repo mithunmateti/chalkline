@@ -1,10 +1,10 @@
-// Optional sync and friends server. No dependencies: needs only Node 22.13 or newer.
+// Optional friends server. No dependencies: needs only Node 22.13 or newer.
 //   node server/server.mjs          (PORT and DB can be set in the environment)
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
-const MAX = 5_000_000;
+const MAX = 50_000;
 const hash = (t) => createHash('sha256').update(t).digest('hex');
 const fail = (status, error) => Object.assign(new Error(error), { status });
 const text = (v, max, name) => { if (typeof v !== 'string' || !v.trim() || v.trim().length > max) throw fail(400, `${name} must be 1 to ${max} characters.`); return v.trim(); };
@@ -14,7 +14,7 @@ const day = (v) => { if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)
 export function start({ port = 8787, db: file = 'chalkline.db', host = '0.0.0.0' } = {}) {
   const db = new DatabaseSync(file);
   db.exec(`pragma foreign_keys=on; pragma journal_mode=wal;
-    create table if not exists users(id text primary key, name text not null, code text unique not null, token text unique not null, points real not null default 0, week text not null default '', data text, changed integer not null default 0);
+    create table if not exists users(id text primary key, name text not null, code text unique not null, token text unique not null, points real not null default 0, week text not null default '');
     create table if not exists friends(a text not null references users(id) on delete cascade, b text not null references users(id) on delete cascade, primary key(a,b));
     create table if not exists challenges(id text primary key, title text not null, unit text not null, target real not null, ends text not null);
     create table if not exists entries(challenge text not null references challenges(id) on delete cascade, user text not null references users(id) on delete cascade, value real not null default 0, primary key(challenge,user));
@@ -28,14 +28,6 @@ export function start({ port = 8787, db: file = 'chalkline.db', host = '0.0.0.0'
       const token = randomBytes(24).toString('base64url'), code = randomBytes(5).toString('hex').toUpperCase();
       q('insert into users(id,name,code,token) values(?,?,?,?)').run(randomUUID(), text(b.name, 40, 'Name'), code, hash(token));
       return { token, code };
-    },
-    '/me': (u) => ({ code: u.code, name: u.name }),
-    '/pull': (u) => ({ changedAt: u.changed, data: u.data ? JSON.parse(u.data) : null }),
-    '/push': (u, b) => {
-      if (!b.data || typeof b.data !== 'object') throw fail(400, 'There is no data to save.');
-      const at = num(b.changedAt, Date.now() + 86400000, 'Time');
-      if (at < u.changed) throw fail(409, 'Another device saved newer data. Sync again.');
-      q('update users set data=?, changed=? where id=?').run(JSON.stringify(b.data), at, u.id); return {};
     },
     '/social': (u, b) => {
       const week = day(b.week);

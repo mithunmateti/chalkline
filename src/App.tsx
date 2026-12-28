@@ -2,6 +2,7 @@ import { Component, type ReactNode, useEffect, useRef } from 'react';
 import { ChartLine, Dumbbell, Flag, LayoutGrid, ListChecks, MessageCircle, PersonStanding, Settings as Cog, Timer, Users, Utensils } from 'lucide-react';
 import { useStore } from './lib/store';
 import { scheduleNative, watchReminders } from './lib/platform';
+import { keepSynced } from './lib/sync';
 import { Head, Toaster, go, useNav } from './ui/kit';
 import { Today } from './screens/Today'; import { Train } from './screens/Train'; import { Food } from './screens/Food'; import { Coach } from './screens/Coach'; import { Posture } from './screens/Posture'; import { Focus } from './screens/Focus'; import { Goals } from './screens/Goals'; import { Friends } from './screens/Friends'; import { Progress } from './screens/Progress'; import { Settings } from './screens/Settings'; import { Start } from './screens/Start';
 
@@ -14,6 +15,7 @@ export function App() {
   useEffect(() => { const f = () => useNav.setState({ at: location.hash.slice(1) || 'today' }); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => { const m = matchMedia('(prefers-color-scheme: dark)'), f = () => { document.documentElement.dataset.theme = d.theme === 'auto' ? (m.matches ? 'dark' : 'light') : d.theme; }; f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [d.theme]);
   useEffect(() => watchReminders(() => useStore.getState().data), []);
+  useEffect(() => keepSynced(), []);
   useEffect(() => { scheduleNative(useStore.getState().data).catch(() => {}); }, [d.habits]);
   useEffect(() => { if (first.current) { first.current = false; return; } scrollTo(0, 0); main.current?.focus(); }, [at]);
   if (!d.profile) return <><Start /><Toaster /></>;

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { act, useStore } from '../lib/store';
+import { act } from '../lib/store';
 import { AREAS, type Seed, suggest, targetsFor } from '../lib/plan';
 import type { Area, Profile } from '../lib/types';
 import { Bob, Field } from '../ui/kit';
 import { BodyFields } from '../ui/ProfileFields';
-import { link } from '../lib/social';
+import { Connect } from '../ui/SyncPanel';
 
 export function Start() {
   const [step, setStep] = useState(0), [p, setP] = useState<Profile>({ name: '', age: 21, sex: 'unspecified', heightCm: 175, weightKg: 72, activity: 1, aim: 'maintain', focus: ['body'], trainDays: [1, 3, 5], units: navigator.language === 'en-US' ? 'imperial' : 'metric' }), [seeds, setSeeds] = useState<Seed[]>([]), [off, setOff] = useState<string[]>([]), [linking, setLinking] = useState(false);
@@ -20,6 +20,5 @@ export function Start() {
   </form></main>;
 }
 function Link({ back }: { back: () => void }) {
-  const s = useStore((x) => x.server), [url, setUrl] = useState(s.url || 'http://localhost:8787'), [key, setKey] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
-  return <main className="start"><form className="stack" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(''); try { await link(url.trim(), key.trim()); if (!useStore.getState().data.profile) setErr('Connected, but nothing has been synced from your other device yet. Press “Sync now” there, then try again.'); } catch (x) { setErr((x as Error).message); } setBusy(false); }}><h1>Link this device</h1><p>On your other device, open Settings and copy the server address and device key.</p><Field label="Server address"><input required type="url" value={url} onChange={(e) => setUrl(e.target.value)} /></Field><Field label="Device key"><input required type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} /></Field>{err && <p className="note err" role="alert">{err}</p>}<div className="row"><button type="button" className="btn" onClick={back}>Back</button><button className="btn main" disabled={busy}>{busy ? 'Linking…' : 'Link device'}</button></div></form></main>;
+  return <main className="start"><div className="stack"><h1>Bring your log here</h1><p>On your other device, open Settings, turn on sync and choose “Add another device”. Then paste the same token here.</p><Connect fresh /><button type="button" className="btn" style={{ justifySelf: 'start' }} onClick={back}>Back</button></div></main>;
 }

@@ -22,7 +22,7 @@ The sections below are only for people who want separate installable apps.
 
 - **Android 7 or newer:** copy `Chalkline-1.0.0-android.apk` to the phone, open it, and allow installs from that source when asked. To build it yourself, install Android Studio (free), then run `npm install` and `npm run android:apk`.
 - **iPhone:** on a Mac with Xcode (free), run `npm install && npm run build && npx cap sync ios`, open `ios/App`, choose your own Apple ID as the team and press Run. With a free Apple ID the app has to be reinstalled every 7 days.
-- **Either, without building:** host the `dist` folder on any free static host with HTTPS, open it on the phone and choose "Add to Home Screen". A page on HTTPS can't reach a home server on plain HTTP, so use the native app for friends and sync, or put the server behind HTTPS.
+- **Either, without building:** host the `dist` folder on any free static host with HTTPS, open it on the phone and choose "Add to Home Screen". A page on HTTPS can't reach a home server on plain HTTP, so use the native app for friends, or put the server behind HTTPS.
 
 ## Free AI (optional)
 
@@ -31,7 +31,11 @@ The coach works offline using rules and your own log. For open-ended chat and fo
 - **Google Gemini:** a free key from aistudio.google.com. Free-plan data may be used by Google.
 - **Ollama:** runs on your own laptop, fully private. Start it with `OLLAMA_ORIGINS=*` so the app may connect.
 
-## Friends and sync
+## Sync phone and laptop
+
+Open Settings, then "Sync phone and laptop", and paste a GitHub token that has only the "gist" permission. Use the same token on each device. The log is compressed and encrypted on the device (AES-256, key derived from the token), then kept in one secret gist on your account. Changes merge record by record, so edits on two devices are both kept. If the same record changed on both, the later edit wins. A new token can't open the old copy: turn sync off, delete the old "Chalkline sync" gist, and turn it on again on the device with your latest log.
+
+## Friends
 
 One person runs `npm run server` (needs Node 22.13 or newer). Everyone enters that computer's address, such as `http://192.168.1.20:8787`. Traffic is not encrypted on plain HTTP, so keep it on a network you trust or put it behind HTTPS. Weekly points are reported by each app, so this is for friends, not strangers.
 
@@ -45,7 +49,7 @@ One person runs `npm run server` (needs Node 22.13 or newer). Everyone enters th
 | `src/screens` | one file per screen |
 | `electron` | laptop shell and focus lock |
 | `android`, `ios` | phone shells |
-| `server` | optional friends and sync server |
+| `server` | optional friends server |
 
 ## Third-party files
 
