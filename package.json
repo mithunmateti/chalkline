@@ -1,0 +1,84 @@
+{
+  "name": "chalkline",
+  "productName": "Chalkline",
+  "version": "1.0.0",
+  "description": "Habits, training, food, focus and posture in one free app.",
+  "author": "Chalkline",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run tests",
+    "e2e": "node e2e/run.cjs",
+    "desktop": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win zip --x64",
+    "dist:mac": "npm run build && electron-builder --mac zip",
+    "dist:linux": "npm run build && electron-builder --linux AppImage",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "server": "node server/server.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "app.chalkline.desktop",
+    "productName": "Chalkline",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "icon": "public/icon-512.png",
+    "win": {
+      "target": "zip",
+      "signAndEditExecutable": false
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Lifestyle"
+    },
+    "mac": {
+      "target": "zip",
+      "category": "public.app-category.healthcare-fitness",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Used for posture checks. Photos stay on this Mac."
+      }
+    },
+    "publish": null
+  },
+  "homepage": "https://localhost"
+}

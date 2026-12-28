@@ -1,1 +1,44 @@
-# chalkline
+# Chalkline
+
+Habits, training, food, focus and posture in one app, for phone and laptop. Free, no account, and your log stays on your device.
+
+It covers the same jobs as a popular self-improvement app, with its own name, design, words and code. Research notes and the honest feature comparison are in `replica/`.
+
+## Run it on a laptop
+
+- **Windows:** unzip `Chalkline-1.0.0-win.zip` and open `Chalkline.exe`. It isn't code-signed (certificates cost money), so Windows may warn you the first time.
+- **Linux:** make `Chalkline-1.0.0.AppImage` executable and open it.
+- **Mac:** on a Mac, run `npm install`, then `npm run dist:mac`.
+
+## Put it on a phone
+
+- **Android 7 or newer:** copy `Chalkline-1.0.0-android.apk` to the phone, open it, and allow installs from that source when asked. To build it yourself, install Android Studio (free), then run `npm install` and `npm run android:apk`.
+- **iPhone:** on a Mac with Xcode (free), run `npm install && npm run build && npx cap sync ios`, open `ios/App`, choose your own Apple ID as the team and press Run. With a free Apple ID the app has to be reinstalled every 7 days.
+- **Either, without building:** host the `dist` folder on any free static host with HTTPS, open it on the phone and choose "Add to Home Screen". A page on HTTPS can't reach a home server on plain HTTP, so use the native app for friends and sync, or put the server behind HTTPS.
+
+## Free AI (optional)
+
+The coach works offline using rules and your own log. For open-ended chat and food photos, open Settings and choose:
+
+- **Google Gemini:** a free key from aistudio.google.com. Free-plan data may be used by Google.
+- **Ollama:** runs on your own laptop, fully private. Start it with `OLLAMA_ORIGINS=*` so the app may connect.
+
+## Friends and sync
+
+One person runs `npm run server` (needs Node 22.13 or newer). Everyone enters that computer's address, such as `http://192.168.1.20:8787`. Traffic is not encrypted on plain HTTP, so keep it on a network you trust or put it behind HTTPS. Weekly points are reported by each app, so this is for friends, not strangers.
+
+## Work on it
+
+`npm run dev`, `npm test`, `npm run build && npm run e2e`, and `xvfb-run -a node e2e/desktop.cjs` for the laptop app. The browser tests need `playwright`.
+
+| folder | what is in it |
+| --- | --- |
+| `src/lib` | scoring, plans, food parser, posture maths, coach, storage |
+| `src/screens` | one file per screen |
+| `electron` | laptop shell and focus lock |
+| `android`, `ios` | phone shells |
+| `server` | optional friends and sync server |
+
+## Third-party files
+
+`public/pose` holds Google's MediaPipe pose model and runtime, unmodified, under the Apache License 2.0 (https://github.com/google-ai-edge/mediapipe). The Archivo font (SIL Open Font License) and other libraries are installed from npm under their own licenses.

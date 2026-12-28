@@ -1,0 +1,54 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import type { Data } from './types';
+import { dueOn, isDone } from './score';
+import { key } from './dates';
+
+interface DesktopBridge { lock(on: boolean): Promise<void> }
+declare global { interface Window { desktop?: DesktopBridge } }
+const FocusLock = registerPlugin<{ start(): Promise<void>; stop(): Promise<void> }>('FocusLock');
+
+export const native = Capacitor.isNativePlatform();
+export const desktop = typeof window !== 'undefined' ? window.desktop : undefined;
+export const lockKind: 'desktop' | 'android' | 'ios' | 'browser' = desktop ? 'desktop' : native ? (Capacitor.getPlatform() as 'android' | 'ios') : 'browser';
+
+/** Laptop: full-screen window over everything. Android: system screen pinning. Browser: full screen only. */
+export async function lockScreen(on: boolean) {
+  try {
+    if (desktop) await desktop.lock(on);
+    else if (native) await (on ? FocusLock.start() : FocusLock.stop());
+    else if (on) await document.documentElement.requestFullscreen?.();
+    else if (document.fullscreenElement) await document.exitFullscreen();
+  } catch { /* The timer still runs if the system refuses the lock. */ }
+}
+export async function allowReminders(): Promise<boolean> {
+  if (native) return (await LocalNotifications.requestPermissions()).display === 'granted';
+  if (!('Notification' in window)) return false;
+  return (await Notification.requestPermission()) === 'granted';
+}
+/** Phones schedule with the system, so reminders arrive when the app is closed. */
+export async function scheduleNative(d: Data) {
+  if (!native) return;
+  const { notifications } = await LocalNotifications.getPending();
+  if (notifications.length) await LocalNotifications.cancel({ notifications });
+  let id = 1;
+  const list = d.habits.filter((h) => h.remind && !h.archived).flatMap((h) => h.days.map((w) => {
+    const [hour, minute] = h.remind!.split(':').map(Number);
+    return { id: id++, title: h.name, body: 'Time for this one.', schedule: { on: { weekday: w + 1, hour, minute }, allowWhileIdle: true } };
+  }));
+  if (list.length) await LocalNotifications.schedule({ notifications: list });
+}
+/** Laptop and browser reminders fire while the app is open. Returns a stop function. */
+export function watchReminders(get: () => Data) {
+  if (native || !('Notification' in window)) return () => {};
+  const sent = new Set<string>();
+  const t = setInterval(() => {
+    if (Notification.permission !== 'granted') return;
+    const now = new Date(), hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, d = get(), day = key();
+    for (const h of dueOn(d, day)) {
+      const k = `${day}${hm}${h.id}`;
+      if (h.remind === hm && !sent.has(k) && !isDone(d, h, day)) { sent.add(k); new Notification(h.name, { body: 'Time for this one.' }); }
+    }
+  }, 15000);
+  return () => clearInterval(t);
+}

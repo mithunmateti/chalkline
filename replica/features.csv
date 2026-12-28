@@ -1,0 +1,17 @@
+feature,area,priority,original,clone,notes
+Build and tick off daily habits,habits,must,yes,yes,
+Personalised daily plan,onboarding,must,yes,yes,
+Track goals,goals,must,yes,yes,
+Log workouts,training,must,yes,yes,
+Count calories and macros,food,must,yes,yes,
+AI coach chat,coach,must,yes,yes,rules on device; open chat needs a free Gemini key or Ollama. Live AI calls not tested
+Daily feedback,coach,must,yes,yes,
+Scan food for quick entry,food,should,yes,partial,built and tested with a stubbed AI only; needs a free AI key
+Posture check,posture,should,yes,yes,
+Screen lock focus mode,focus,should,yes,partial,laptop tested; Android pinning compiled but not run on a phone; iPhone points to Guided Access
+Block distracting apps,focus,should,yes,partial,the full-screen lock covers other apps; there is no per-app blocker
+Compete with friends and rankings,friends,should,yes,yes,needs one person to run the free server
+Social growth prompts,plan,should,yes,yes,
+Subscription,payments,could,yes,skip,free on purpose
+Barcode lookup,food,could,no,yes,
+Phone to laptop sync,sync,could,no,yes,

@@ -1,0 +1,42 @@
+export type Area = 'body' | 'mind' | 'looks' | 'people' | 'work';
+export type Aim = 'lose' | 'maintain' | 'gain';
+export type Slot = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
+
+export interface Profile {
+  name: string; age: number; sex: 'male' | 'female' | 'unspecified';
+  heightCm: number; weightKg: number; activity: 0 | 1 | 2 | 3;
+  aim: Aim; focus: Area[]; trainDays: number[]; units: 'metric' | 'imperial';
+}
+export interface Habit {
+  id: string; name: string; area: Area; days: number[]; target: number; unit: string;
+  remind?: string; created: string; archived?: string;
+}
+export interface Meal { id: string; date: string; slot: Slot; name: string; kcal: number; p: number; c: number; f: number }
+export interface SetRow { reps: number; kg: number; done: boolean }
+export interface WorkoutEntry { exercise: string; unit: 'reps' | 'sec'; sets: SetRow[] }
+export interface Workout { id: string; date: string; name: string; minutes: number; entries: WorkoutEntry[] }
+export interface Goal { id: string; title: string; why: string; due: string; unit: string; start: number; target: number; current: number; doneOn?: string }
+export interface FocusSession { id: string; date: string; planned: number; minutes: number; label: string; finished: boolean }
+export interface PostureMetric { key: string; label: string; degrees: number; score: number; note: string }
+export interface PostureCheck { id: string; date: string; view: 'side' | 'front'; score: number; metrics: PostureMetric[] }
+export interface CoachAction { label: string; kind: 'habit' | 'go'; habit?: { name: string; area: Area; target: number; unit: string }; to?: string }
+export interface Message { id: string; from: 'you' | 'coach'; text: string; actions?: CoachAction[]; source?: string }
+export interface Targets { kcal: number; p: number; c: number; f: number }
+export interface AiSettings { provider: 'device' | 'gemini' | 'compatible'; key: string; model: string; base: string }
+export interface ServerSettings { url: string; token: string; code: string }
+
+export interface Data {
+  profile: Profile | null;
+  targets: Targets;
+  habits: Habit[];
+  checks: Record<string, Record<string, number>>;
+  meals: Meal[];
+  workouts: Workout[];
+  goals: Goal[];
+  focus: FocusSession[];
+  posture: PostureCheck[];
+  weights: { date: string; kg: number }[];
+  messages: Message[];
+  blocklist: string[];
+  theme: 'auto' | 'light' | 'dark';
+}

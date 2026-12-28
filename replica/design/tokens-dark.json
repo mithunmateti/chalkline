@@ -1,0 +1,91 @@
+{
+ "color": {
+  "bg": "#13213A",
+  "surface": "#1B2D4C",
+  "sunk": "#0E192D",
+  "line": "#34496D",
+  "field": "#7F95B5",
+  "ink": "#EAF0F8",
+  "soft": "#AABAD0",
+  "chalk": "#8DB4FF",
+  "on-chalk": "#0E1C35",
+  "deep": "#0D1830",
+  "on-deep": "#E8EFF9",
+  "deep-soft": "#A5B8D6",
+  "brass": "#E3A72F",
+  "good": "#7FD0A8",
+  "bad": "#FFA198"
+ },
+ "pairs": [
+  [
+   "ink",
+   "bg"
+  ],
+  [
+   "ink",
+   "surface"
+  ],
+  [
+   "ink",
+   "sunk"
+  ],
+  [
+   "soft",
+   "bg"
+  ],
+  [
+   "soft",
+   "surface"
+  ],
+  [
+   "soft",
+   "sunk"
+  ],
+  [
+   "chalk",
+   "bg"
+  ],
+  [
+   "chalk",
+   "surface"
+  ],
+  [
+   "chalk",
+   "sunk"
+  ],
+  [
+   "on-chalk",
+   "chalk"
+  ],
+  [
+   "bad",
+   "bg"
+  ],
+  [
+   "bad",
+   "sunk"
+  ],
+  [
+   "bad",
+   "surface"
+  ],
+  [
+   "on-deep",
+   "deep"
+  ],
+  [
+   "deep-soft",
+   "deep"
+  ],
+  [
+   "field",
+   "bg",
+   "ui"
+  ],
+  [
+   "field",
+   "surface",
+   "ui"
+  ]
+ ]
+}
