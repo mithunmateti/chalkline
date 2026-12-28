@@ -9,14 +9,16 @@ env: { PHOTO: person.jpg }
 defaults: { run: { shell: bash } }
 jobs:
   test:
-    name: ${{ matrix.device }}
+    name: ${{ matrix.device }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { device: iphone, os: macos-15 }
+          - { device: iphone, os: macos-15-intel }
+          - { device: iphone, os: macos-14 }
+          - { device: webkit, os: ubuntu-latest }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +28,8 @@ jobs:
           curl -fsSL -o person.jpg https://storage.googleapis.com/mediapipe-assets/male_full_height_hands.jpg
       - if: matrix.device == 'iphone'
         run: sudo safaridriver --enable && node e2e/devices.cjs iphone
+      - if: matrix.device == 'webkit'
+        run: npx playwright install --with-deps webkit && node e2e/devices.cjs webkit
       - if: matrix.device == 'windows'
         run: node e2e/devices.cjs windows
       - if: matrix.device == 'android'
@@ -37,4 +41,4 @@ jobs:
         with: { api-level: 34, target: google_apis, arch: x86_64, emulator-options: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1', script: node e2e/devices.cjs android }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'shots-${{ matrix.device }}', path: shots, if-no-files-found: ignore }
+        with: { name: 'shots-${{ matrix.device }}-${{ matrix.os }}', path: shots, if-no-files-found: ignore }
