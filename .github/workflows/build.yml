@@ -1,6 +1,6 @@
 name: Build every platform
 on:
-  push: { branches: [main] }
+  push: { branches: [main, 'claude/**'] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
