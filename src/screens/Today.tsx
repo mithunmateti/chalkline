@@ -10,11 +10,13 @@ import type { Area, Habit, When } from '../lib/types';
 import { Choice, Days, Field, Glyph, Num, Puff, Ring, Sheet, go, toast } from '../ui/kit';
 import { Badge } from '../ui/art';
 import { Suggested } from '../ui/Suggested';
+import { ARC, comeback, reason } from '../lib/comeback';
 
 const SKY = { morning: Coffee, afternoon: Sun, evening: Moon };
 export function Today() {
   const d = useStore((s) => s.data), today = key(), [day, setDay] = useState(today), [edit, setEdit] = useState<Habit | 'new' | null>(null), [plan, setPlan] = useState(false), [burst, setBurst] = useState(''), strip = useRef<HTMLDivElement>(null);
   const due = dueOn(d, day), { total } = dayScore(d, day), e = eaten(d, day), routine = routineFor(weekday(day), d.profile!.trainDays), trained = d.workouts.find((w) => w.date === day);
+  const back = useMemo(() => comeback(d), [d]), why = reason(back), inArc = back.days ? ((back.days - 1) % ARC) + 1 : 0;
   const points = useMemo(() => xp(d), [d]), { level, rank } = rankOf(points), first = firstDay(d), week = Math.floor(Math.round((+parse(today) - +parse(first)) / 864e5) / 7) + 1;
   const goal = d.goals.find((g) => !g.doneOn), share = goal ? Math.min(1, Math.max(0, (goal.current - goal.start) / (goal.target - goal.start || 1))) : 0;
   const set = (h: Habit, v: number) => { act.check(h, v, day); setBurst(v >= h.target ? h.id : ''); };
@@ -30,11 +32,12 @@ export function Today() {
   if (routine || trained) extra.afternoon.push(link('train', 'body', !!trained, trained?.name ?? routine!.name, trained ? `Done in ${trained.minutes} min` : `Workout, about ${routine!.minutes} min`, Dumbbell, () => go('train')));
   extra.evening.push(link('food', 'food', new Set(d.meals.filter((m) => m.date === day).map((m) => m.slot)).size >= 3, 'Log your meals', `${e.kcal.toLocaleString()} of ${d.targets.kcal.toLocaleString()} kcal`, Utensils, () => go('food')));
   return <>
-    <header className="head"><div className="head-row"><div className="grow"><h1>{day === today ? 'Today’s Plan' : pretty(day, { weekday: 'long' })}</h1><p>{pretty(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })}</p></div>
+    <header className="head"><div className="head-row"><div className="grow"><h1>{day === today ? 'Today’s line' : pretty(day, { weekday: 'long' })}</h1><p>{pretty(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })}</p></div>
       <div className="tools-row"><button className="round" aria-label="Edit plan" onClick={() => setPlan(true)}><SlidersHorizontal size={18} /></button><button className="round phone" aria-label="Progress" onClick={() => go('progress')}><ChartColumn size={18} /></button><button className="round phone" aria-label="Rank" onClick={() => go('rank')}><Trophy size={18} /></button><button className="round phone" aria-label="Settings" onClick={() => go('setup')}><Settings size={18} /></button></div></div></header>
     <div className="home"><section className="tight side">
       <button className="goal" onClick={() => go('goals')}><span className="coin"><Flag size={13} aria-hidden="true" /></span><strong>{goal ? goal.title : 'Set your first goal'}</strong>{goal && <><span className="count">{goal.current}/{goal.target}</span><span className="soft">{Math.round(share * 100)}%</span></>}</button>
       <div className="row gap"><Ring n={total / 100} label={`Day score ${total} of 100`}><strong>{total}%</strong></Ring><button className="card rank" onClick={() => go('rank')} aria-label={`${rank.name}, level ${level}, ${points} XP. See all ranks`}><span className="thumb gold"><Badge level={level} size={40} /></span><span className="grow"><strong>{rank.name}</strong><span className="meta">{points.toLocaleString()} XP</span></span><span className="pill"><i />Week {week}</span></button></div>
+      <section className="card arc" aria-label="Your comeback"><div className="row between"><h2>{why.title}</h2><span className="soft small num">{inArc} of {ARC}</span></div><p className="small soft">{why.text}</p><div className="arcline" aria-hidden="true">{Array.from({ length: ARC }, (_, i) => <i key={i} className={i < inArc ? 'on' : ''} />)}</div></section>
       <div className="week" ref={strip} role="group" aria-label="Pick a day">{lastDays(56).map((x) => { const n = x < first ? 0 : dayScore(d, x).total; return <button key={x} className={x === today ? 'today' : n >= 60 ? 'full' : n > 0 ? 'part' : ''} aria-pressed={x === day} aria-label={`${pretty(x, { weekday: 'long', day: 'numeric', month: 'long' })}, score ${n}`} onClick={() => setDay(x)}><i>{pretty(x, { weekday: 'narrow' })}</i></button>; })}</div>
     </section>
     <section className="stack plan" aria-label="Plan">

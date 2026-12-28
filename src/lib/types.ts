@@ -9,6 +9,9 @@ export interface Profile {
   aim: Aim; focus: Area[]; trainDays: number[]; units: 'metric' | 'imperial';
   /** Used only to pick suggestions. `hours` and `load` describe a worker's days in their own words. */
   life?: 'school' | 'college' | 'work' | 'other'; hours?: 'day' | 'night' | 'varies'; load?: 'sit' | 'feet' | 'heavy' | 'mix'; skipped?: string[];
+  gender?: 'woman' | 'man' | 'nonbinary' | 'other' | ''; pronouns?: string;
+  /** The day a parent or guardian agreed. Only asked for under 18. */
+  guardian?: string;
 }
 export interface Habit {
   id: string; name: string; area: Area; days: number[]; target: number; unit: string;

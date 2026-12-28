@@ -17,12 +17,12 @@ export function Coach() {
   const pct = (n: number) => String(Math.round(n * 100));
   const last = (k: Review['kind']) => d.reviews.filter((r) => r.kind === k && !r.gone).at(-1)?.score?.toString();
   const tiles: Tile[] = [
-    ...(d.profile!.age >= 18 ? [['physique', 'Physique', 'See what to train next', 'sky', undefined, () => go('physique')] as Tile] : []),
+    ...(d.profile!.age >= 18 ? [['physique', 'Muscle map', 'Find what to train next', 'sky', undefined, () => go('physique')] as Tile] : []),
     ['food', 'Food', 'Log or scan a meal', 'food', meals.kcal ? `${pct(meals.kcal / d.targets.kcal)}%` : undefined, () => go('food')],
-    ['posture', 'Posture', 'Check your alignment', 'mind', d.posture.at(-1)?.score.toString(), () => go('posture')],
-    ['outfit', 'Outfit', 'Get your look rated', 'looks', last('outfit'), () => go('outfit')],
-    ['voice', 'Voice', 'Practise speaking', 'work', last('voice'), () => go('voice')],
-    ['chat', 'Chat', 'Ask about anything', 'people', undefined, () => go('chat')],
+    ['posture', 'Posture', 'See how you line up', 'mind', d.posture.at(-1)?.score.toString(), () => go('posture')],
+    ['outfit', 'Style check', 'Get tips on clothes', 'looks', last('outfit'), () => go('outfit')],
+    ['voice', 'Speaking', 'Practise out loud', 'work', last('voice'), () => go('voice')],
+    ['chat', 'Chat', 'Talk it through', 'people', undefined, () => go('chat')],
     ['social', 'Social', 'One small step today', 'green', social.length ? pct(social.reduce((a, x) => a + x, 0) / social.length) : undefined, () => askCoach('Help me be more social')],
     ['sleep', 'Sleep', 'Wind down properly', 'work', undefined, () => askCoach('How do I sleep better?')],
     ...(d.profile!.age < 18 ? [['goals', 'Goals', 'A number and a date', 'body', undefined, () => go('goals')] as Tile] : []),
@@ -34,7 +34,7 @@ export function Coach() {
   const past = days.slice(0, -1).map((x) => dayScore(d, x).total), half = Math.floor(past.length / 2), mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length, diff = half ? Math.round(mean(past.slice(-half)) - mean(past.slice(0, half))) : null;
   return <><Head title="Coach" sub={dailyNote(d)} />
     <div className="split even"><section className="tools" aria-label="Coach tools">{tiles.map(([id, name, hint, area, score, open]) => <button key={id} className={`tool c-${area}`} onClick={open}><span className="row between"><strong>{name}</strong>{score && <span className="score">{score}</span>}</span><span className="small soft">{hint}</span><Art of={id} /></button>)}</section>
-      <section className="tight"><div className="row between"><h2 className="label">Overall progress</h2>{diff !== null && <span className={`trend ${diff < 0 ? 'down' : ''}`}>{diff < 0 ? <TrendingDown size={14} aria-hidden="true" /> : <TrendingUp size={14} aria-hidden="true" />}{diff > 0 && '+'}{diff} pts</span>}</div>
+      <section className="tight"><div className="row between"><h2 className="label">How it’s going</h2>{diff !== null && <span className={`trend ${diff < 0 ? 'down' : ''}`}>{diff < 0 ? <TrendingDown size={14} aria-hidden="true" /> : <TrendingUp size={14} aria-hidden="true" />}{diff > 0 && '+'}{diff} pts</span>}</div>
         <Choice seg="box" label="Time span" value={span} options={[['week', 'Week'], ['month', 'Month'], ['all', 'Year']]} onChange={setSpan} />
         <div className="panel"><Line label="Average day score" unit="" points={points} /></div></section></div></>;
 }

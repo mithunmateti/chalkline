@@ -83,6 +83,7 @@ describe('posture', () => {
 describe('coach', () => {
   it('answers from the log', () => { expect(deviceCoach(d, 'what should I eat?', T).text).toContain('2200 kcal'); expect(deviceCoach(d, 'whats my workout', T).text).toContain('training day'); expect(deviceCoach(d, 'how am I doing', T).text).toContain('0 of 100'); });
   it('sends a crisis to a person before anything else', () => { for (const q of ['I want to kill myself', 'workout is failing, thinking of self harm', 'should I starve to lose weight']) expect(deviceCoach(d, q, T).text).toContain('findahelpline'); });
+  it('sends pronouns but never gender or guardian details to an AI', () => { d.profile = { ...P, gender: 'nonbinary', pronouns: 'they/them', guardian: '2026-12-01' }; const c = context(d, T); expect(c).toContain('they/them'); expect(c).not.toMatch(/nonbinary|guardian|2026-12-01/i); });
   it('leaves the name out of what goes to an AI service', () => { d.profile = { ...P, name: 'Zebediah' }; expect(context(d, T)).not.toContain('Zebediah'); });
   it('reads scans defensively', () => {
     expect(parseScan('```json\n[{"name":"Rice","kcal":200,"p":4,"c":44,"f":0.5}]\n```')).toEqual([{ name: 'Rice', kcal: 200, p: 4, c: 44, f: 0.5 }]);

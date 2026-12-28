@@ -26,8 +26,16 @@ The sections below are only for people who want separate installable apps.
 
 ## Coach tools
 
-- **Voice:** records up to a minute and measures pace, pauses, tone and volume on the device. No key needed, and the recording isn't kept. It can't hear words, so it doesn't count fillers like "um".
-- **Outfit and physique:** read a photo with the AI you connect below. Your head is covered on the device first, and you see the exact picture before it is sent. Only the written result is kept. Physique is for adults and gives training advice, never a score. With Google Gemini, outfit is for adults too, because of Google's age rule.
+- **Speaking:** records up to a minute and measures pace, pauses, tone and volume on the device. No key needed, and the recording isn't kept. It can't hear words, so it doesn't count fillers like "um".
+- **Style check and muscle map:** read a photo with the AI you connect below. Your head is covered on the device first, and you see the exact picture before it is sent. Only the written result is kept. Muscle map is for adults and gives training advice, never a score. With Google Gemini, style check is for adults too, because of Google's age rule.
+
+## Who can use it
+
+Chalkline is for people aged 13 and over. Under 18, a parent or guardian agrees on the device before the app opens, and can withdraw that in Settings. Ages and permission are taken on trust: nothing checks them. Gender and pronouns are optional; only pronouns are sent to an AI, if you connect one.
+
+## Comeback
+
+Home counts the days you show up, in runs of 30. Anything logged counts. One missed day is forgiven, and two in a row start a new run (`src/lib/comeback.ts`).
 
 ## Suggestions
 
@@ -62,4 +70,4 @@ One person runs `npm run server` (needs Node 22.13 or newer). Everyone enters th
 
 ## Third-party files
 
-`public/pose` holds Google's MediaPipe pose model and runtime, unmodified, under the Apache License 2.0 (https://github.com/google-ai-edge/mediapipe). The Archivo font (SIL Open Font License) and other libraries are installed from npm under their own licenses.
+`public/pose` holds Google's MediaPipe pose model and runtime, unmodified, under the Apache License 2.0 (https://github.com/google-ai-edge/mediapipe). The Inter font (SIL Open Font License) and other libraries are installed from npm under their own licenses.

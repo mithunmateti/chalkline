@@ -6,7 +6,7 @@ s.listen(0, '127.0.0.1', async () => {
   const b = await chromium.launch(); let code = 1;
   try {
     const c = await b.newContext(), p = await c.newPage(), bad = []; p.setDefaultTimeout(10000); p.on('pageerror', (e) => bad.push(String(e))); p.on('response', (r) => r.status() >= 400 && bad.push(r.url()));
-    await p.goto(`http://127.0.0.1:${s.address().port}/chalkline/`); await p.getByLabel('What should we call you?').fill('Ana'); for (const n of ['Get started', 'Something else', 'Next', 'Next', 'See my plan', 'Start today']) await p.getByRole('button', { name: n }).click();
+    await p.goto(`http://127.0.0.1:${s.address().port}/chalkline/`); await p.getByLabel('What should we call you?').fill('Ana'); await p.getByRole('button', { name: 'Get started' }).click(); await p.getByLabel('How old are you?').fill('24'); for (const n of ['Next', 'Something else', 'Next', 'Next', 'See my plan', 'Start today']) await p.getByRole('button', { name: n }).click();
     await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller);
     const cdp = await c.newCDPSession(p), m = await cdp.send('Page.getAppManifest'); assert.equal(m.errors.length, 0); assert.equal(JSON.parse(m.data).name, 'Chalkline'); assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.filter((e) => e.errorId !== 'in-incognito'), []);
     await p.getByRole('button', { name: 'Drink water done' }).click(); s.close(); s.closeAllConnections(); await c.setOffline(true); await p.reload();

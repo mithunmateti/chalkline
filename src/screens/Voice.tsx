@@ -33,7 +33,7 @@ export function Voice() {
       m.start(); setSec(0); timer.current = window.setInterval(() => { const s = Math.floor((Date.now() - began) / 1000); setSec(s); if (s >= MAX && m.state === 'recording') m.stop(); }, 250);
     } catch { setErr('The microphone isn’t available. Allow it for this app in your browser or system settings.'); }
   };
-  return <><Head title="Voice" sub="Speak for up to a minute. It’s all measured on this device." /><div className="split"><section className="panel stack rec">
+  return <><Head title="Speaking" sub="Speak for up to a minute. It’s all measured on this device." /><div className="split"><section className="panel stack rec">
     <div className="tight"><p className="label" style={{ justifyContent: 'center' }}>Your topic</p><p className="topic">{TOPICS[topic]}</p></div>
     <Ring size={180} width={10} n={(sec ?? 0) / MAX} label="Recording time"><strong className="big" role="timer">{sec === null ? <Mic size={44} aria-hidden="true" /> : `0:${String(Math.min(59, sec)).padStart(2, '0')}`}</strong></Ring>
     {sec === null ? <div className="row wrap" style={{ justifyContent: 'center' }}><button className="btn main" disabled={busy} onClick={start}><Mic size={18} />{busy ? 'Listening back…' : 'Start speaking'}</button><button className="btn" disabled={busy} onClick={() => setTopic((topic + 1) % TOPICS.length)}><Shuffle size={18} />New topic</button></div> : <button className="btn main" onClick={() => rec.current!.stop()}><Square size={16} />Finish</button>}

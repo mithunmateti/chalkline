@@ -9,8 +9,8 @@ import { coverFace } from '../ui/pose';
 import { History, Result } from '../ui/Reviews';
 
 const TEXT = {
-  outfit: { title: 'Outfit', sub: 'A second opinion on your clothes, never on you.', how: 'Stand back so your whole outfit is in the picture, in good light.', empty: 'Your ratings will show up here. The photos aren’t saved.' },
-  physique: { title: 'Physique', sub: 'What’s strong, and what to train next.', how: 'Good light, plain background, sportswear, and only you in the picture.', empty: 'Your checks will show up here. The photos aren’t saved.' },
+  outfit: { title: 'Style check', sub: 'A second opinion on your clothes, never on you.', how: 'Stand back so your whole outfit is in the picture, in good light.', empty: 'Your ratings will show up here. The photos aren’t saved.' },
+  physique: { title: 'Muscle map', sub: 'What’s strong, and what to train next.', how: 'Good light, plain background, sportswear, and only you in the picture.', empty: 'Your checks will show up here. The photos aren’t saved.' },
 };
 export const Outfit = () => <PhotoTool kind="outfit" />;
 export const Physique = () => <PhotoTool kind="physique" />;

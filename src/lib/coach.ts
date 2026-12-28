@@ -69,6 +69,7 @@ export function context(d: Data, today = key()) {
   return [
     `Date ${today}. Day score ${dayScore(d, today).total}/100.`,
     p && `Age ${p.age}, ${p.heightCm} cm, ${p.weightKg} kg, aim: ${p.aim}, focus: ${p.focus.join(', ')}.`,
+    p?.pronouns?.trim() && `Pronouns: ${p.pronouns.trim()}.`,
     `Habits today: ${dueOn(d, today).map((h) => `${h.name} ${amount(d, h, today)}/${h.target}, streak ${streak(d, h, today)}`).join('; ') || 'none'}.`,
     `Eaten ${e.kcal}/${d.targets.kcal} kcal, protein ${Math.round(e.p)}/${d.targets.p} g.`,
     `Workouts in last 7 days: ${d.workouts.filter((w) => lastDays(7, today).includes(w.date)).map((w) => w.name).join(', ') || 'none'}.`,
