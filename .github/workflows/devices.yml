@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { device: iphone, os: macos-15 }
           - { device: android, os: ubuntu-latest }
-          - { device: windows, os: windows-latest }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +35,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - if: matrix.device == 'android'
         uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, target: google_apis, arch: x86_64, script: node e2e/devices.cjs android }
+        with: { api-level: 34, target: google_apis, arch: x86_64, emulator-options: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1', script: node e2e/devices.cjs android }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'shots-${{ matrix.device }}', path: shots, if-no-files-found: ignore }
