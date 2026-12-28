@@ -17,9 +17,15 @@ async function iphoneDriver() {
   const d = phones[0]; console.log('Simulator:', d.name, d.os);
   try { execFileSync('xcrun', ['simctl', 'boot', d.udid]); } catch { /* already on */ }
   execFileSync('xcrun', ['simctl', 'bootstatus', d.udid, '-b'], { stdio: 'ignore', timeout: 400000 });
+  // Open the Simulator app and Safari first: on a cold Mac they take longer than safaridriver is willing to wait.
+  try { execFileSync('open', ['-a', 'Simulator', '--args', '-CurrentDeviceUDID', d.udid]); } catch (e) { console.log('open:', e.message); }
+  for (let i = 0; i < 40; i++) { try { execFileSync('pgrep', ['-x', 'Simulator']); break; } catch { await sleep(3000); } }
+  await sleep(20000);
+  for (let i = 0; i < 5; i++) try { execFileSync('xcrun', ['simctl', 'openurl', d.udid, BASE], { timeout: 90000 }); break; } catch (e) { console.log('openurl:', e.message.slice(0, 200)); await sleep(10000); }
+  await sleep(25000); try { execFileSync('xcrun', ['simctl', 'io', d.udid, 'screenshot', 'shots/iphone-0-safari.png'], { stdio: 'ignore', timeout: 60000 }); } catch { /* no picture */ }
   const srv = spawn('safaridriver', ['-p', '4723'], { stdio: 'inherit' }); await sleep(3000);
   const call = async (m, p, b) => { const r = await fetch('http://localhost:4723' + p, { method: m, headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined, signal: AbortSignal.timeout(240000) }), j = await r.json(); if (!r.ok) throw new Error(`${p.split('/').pop()}: ${j.value?.error} ${j.value?.message}`); return j.value; };
-  let ses, last; for (let i = 0; i < 3 && !ses; i++) try { ses = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': d.udid } } }); } catch (e) { last = e; console.log('session:', e.message); await sleep(15000); }
+  let ses, last; for (let i = 0; i < 6 && !ses; i++) try { ses = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': d.udid } } }); } catch (e) { last = e; console.log('session:', e.message); await sleep(20000); }
   if (!ses) throw last;
   const S = `/session/${ses.sessionId}`, js = (script, ...args) => call('POST', S + '/execute/sync', { script: `return (function(${args.map((_, i) => 'a' + i)}){${script}}).apply(null, arguments)`, args });
   const find = async (x) => { for (let i = 0; ; i++) try { const e = Object.values(await call('POST', S + '/element', { using: 'xpath', value: x }))[0]; await js("a0.scrollIntoView({block:'center'})", { 'element-6066-11e4-a52e-4f735466cecf': e }); return e; } catch (e) { if (i > 25) throw new Error(`not found: ${x} (${e.message})`); await sleep(600); } };

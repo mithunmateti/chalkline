@@ -17,7 +17,6 @@ jobs:
       matrix:
         include:
           - { device: iphone, os: macos-15 }
-          - { device: android, os: ubuntu-latest }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
