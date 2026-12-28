@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { device: iphone, os: macos-15-intel }
-          - { device: iphone, os: macos-14 }
+          - { device: windows, os: windows-latest }
+          - { device: android, os: ubuntu-latest }
           - { device: webkit, os: ubuntu-latest }
     steps:
       - uses: actions/checkout@v4
