@@ -18,6 +18,8 @@ jobs:
         include:
           - { device: windows, os: windows-latest }
           - { device: android, os: ubuntu-latest }
+          - { device: android, os: ubuntu-22.04 }
+          - { device: android, os: ubuntu-24.04 }
           - { device: webkit, os: ubuntu-latest }
     steps:
       - uses: actions/checkout@v4

@@ -68,6 +68,8 @@ const carry = async (from, to) => to.js('Object.assign(window.__gists, JSON.pars
     await step('no script errors', async () => assert.deepEqual(await d.js('return window.__errs'), []));
   }
   const bad = results.filter((r) => r[0] === 'FAIL').length, text = results.map((r) => r.join(' | ')).join('\n') + `\n${results.length - bad} of ${results.length} passed`;
+  // When Android's browser disappears, the system log says whether it crashed or was closed for memory.
+  if (bad && kind === 'android') { try { const log = execFileSync('adb', ['logcat', '-d', '-b', 'all'], { maxBuffer: 2 ** 28 }).toString().split('\n').filter((x) => /lowmemorykiller|am_kill|am_proc_died|am_crash|am_low_memory|Fatal signal|has died|Killing \d+|Force stopping|libc\s*:|DEBUG\s*:/.test(x) && /chrom|webview|lowmem|signal|am_low/i.test(x)); console.log('SYSTEM LOG\n' + log.slice(-40).join('\n')); console.log(`::warning title=android system log::${log.slice(-15).join('%0A').slice(0, 3500)}`); } catch (e) { console.log('no system log:', e.message); } }
   console.log(`::${bad ? 'error' : 'notice'} title=${kind} results::${text.replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
   await l?.close().catch(() => {}); await d?.close().catch(() => {}); process.exit(bad ? 1 : 0);
 })();
