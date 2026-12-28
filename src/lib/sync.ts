@@ -38,7 +38,7 @@ async function gh<T>(token: string, path: string, method = 'GET', body?: unknown
   let r: Response;
   try { r = await fetch(API + path, { method, cache: 'no-store', signal: AbortSignal.timeout(20000), headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
   catch { throw new Error('Couldn’t reach GitHub. Your changes are saved here and will sync when you’re back online.'); }
-  if (r.status === 401) throw new Error('GitHub didn’t accept the token. It may have expired. Turn sync off, then on again with a new one.');
+  if (r.status === 401) throw new Error('GitHub didn’t accept the token. Check that you copied all of it. If it has expired, turn sync off and on again with a new one.');
   if (r.status === 403 || r.status === 429) throw new Error('GitHub refused the request. Check that the token has the “gist” permission, or wait a few minutes.');
   if (r.status === 404) throw Object.assign(new Error('GitHub couldn’t find the synced copy. Check that the token has the “gist” permission.'), { missing: true });
   if (!r.ok) throw new Error(`GitHub returned an error (${r.status}). Chalkline will try again.`);
@@ -90,6 +90,8 @@ export async function turnOn({ token, gist, remote }: Found, how: 'use' | 'combi
   const { data, replace } = useStore.getState();
   let log: Log = remote;
   if (how === 'combine') { const mine = alignHabits(data, remote); replace(mine); log = merge(track({}, mine, 1), remote); }
+  // The first upload happens before anything is switched on, so a token without the gist permission fails here.
+  if (!gist) gist = (await push(token, '', log)).id;
   apply(log); write({ token, gist, log, at: 0 }); await syncNow();
 }
 export const turnOff = () => { write(null); useSync.setState({ error: '' }); };
