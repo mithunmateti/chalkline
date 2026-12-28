@@ -4,7 +4,7 @@ const { _electron } = require('playwright'), assert = require('node:assert'), os
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chalkline-')), exe = process.argv[2];
   const app = await _electron.launch({ ...(exe ? { executablePath: exe } : { executablePath: require('electron') }), args: [...(exe ? [] : [path.join(__dirname, '..')]), '--no-sandbox', `--user-data-dir=${dir}`] });
   const p = await app.firstWindow(), kiosk = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isAlwaysOnTop());
-  await p.getByLabel('What should we call you?').fill('Ana'); for (const n of ['Get started', 'Next', 'See my plan', 'Start today']) await p.getByRole('button', { name: n }).click();
+  await p.getByLabel('What should we call you?').fill('Ana'); for (const n of ['Get started', 'Something else', 'Next', 'Next', 'See my plan', 'Start today']) await p.getByRole('button', { name: n }).click();
   await p.getByRole('button', { name: 'Focus' }).click(); await p.getByText('On this laptop').waitFor();
   await p.getByRole('button', { name: 'Start and lock screen' }).click(); await p.waitForTimeout(600); assert.equal(await kiosk(), true, 'locked');
   await p.getByRole('button', { name: 'End early' }).click(); await p.getByRole('button', { name: 'End session' }).click({ timeout: 15000 }); await p.waitForTimeout(400); assert.equal(await kiosk(), false, 'unlocked');

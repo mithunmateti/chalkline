@@ -7,6 +7,7 @@ import { SyncPanel } from '../ui/SyncPanel';
 import { allowReminders, canInstall, install, installed, native } from '../lib/platform';
 import type { AiSettings, Profile } from '../lib/types';
 import { Choice, Field, Head, Num, Sheet, go, toast } from '../ui/kit';
+import { LifeFields } from '../ui/Suggested';
 import { BodyFields } from '../ui/ProfileFields';
 
 function Install() {
@@ -21,7 +22,7 @@ export function Settings() {
   const importFile = async (f?: File) => { if (!f) return; try { const j = JSON.parse(await f.text()); if (!validData(j)) throw 0; const old = d; replace(j); toast('Backup restored', () => replace(old)); go('today'); } catch { setErr('That file isn’t a Chalkline backup. Nothing was changed.'); } };
   const pick = (provider: AiSettings['provider']) => setAi({ provider, model: provider === 'gemini' ? 'gemini-flash-latest' : provider === 'compatible' ? 'llama3.2' : ai.model, base: provider === 'compatible' ? ai.base || 'http://localhost:11434/v1' : ai.base, key: '' });
   return <><Head title="Settings" /><div className="split"><div className="stack">
-    <form className="panel stack" onSubmit={(e) => { e.preventDefault(); act.profile(p); setT(targetsFor(p)); toast('Profile saved, targets updated'); }}><h2>You</h2><Field label="Name"><input required maxLength={40} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></Field><BodyFields p={p} up={(x) => setP({ ...p, ...x })} /><button className="btn main" style={{ justifySelf: 'start' }}>Save profile</button></form>
+    <form className="panel stack" onSubmit={(e) => { e.preventDefault(); act.profile(p); setT(targetsFor(p)); toast('Profile saved, targets updated'); }}><h2>You</h2><Field label="Name"><input required maxLength={40} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></Field><LifeFields p={p} up={(x) => setP({ ...p, ...x })} /><BodyFields p={p} up={(x) => setP({ ...p, ...x })} /><button className="btn main" style={{ justifySelf: 'start' }}>Save profile</button></form>
     <form className="panel stack" onSubmit={(e) => { e.preventDefault(); act.set(() => ({ targets: t })); toast('Targets saved'); }}><h2>Daily food targets</h2><div className="cols"><Field label="Calories"><Num value={t.kcal} min={1200} max={8000} onChange={(kcal) => setT({ ...t, kcal })} /></Field><Field label="Protein (g)"><Num value={t.p} max={500} onChange={(x) => setT({ ...t, p: x })} /></Field><Field label="Carbs (g)"><Num value={t.c} max={1200} onChange={(c) => setT({ ...t, c })} /></Field><Field label="Fat (g)"><Num value={t.f} max={500} onChange={(f) => setT({ ...t, f })} /></Field></div><button className="btn main" style={{ justifySelf: 'start' }}>Save targets</button></form>
   </div><div className="stack">
     <Install />

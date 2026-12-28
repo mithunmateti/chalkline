@@ -43,13 +43,6 @@ export const LIBRARY: Seed[] = [
   { name: 'Hardest task before noon', area: 'work', target: 1, unit: '', when: 'morning' },
 ];
 export const toHabit = (s: Seed): Habit => ({ id: uid(), name: s.name, area: s.area, target: s.target, unit: s.unit, when: s.when, days: s.days ?? [0, 1, 2, 3, 4, 5, 6], created: key() });
-/** Two habits per chosen area plus water, capped at six so the first week is winnable. */
-export function suggest(focus: Area[]): Seed[] {
-  const per = focus.length > 2 ? 1 : 2;
-  const picks = focus.flatMap((a) => LIBRARY.filter((s) => s.area === a && s.name !== 'Drink water').slice(0, per));
-  return [LIBRARY[0], ...picks].slice(0, 6);
-}
-
 /** One small social step per day, easiest first. */
 export const SOCIAL_STEPS = [
   'Say good morning to someone you usually walk past.',

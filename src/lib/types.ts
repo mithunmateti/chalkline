@@ -7,6 +7,8 @@ export interface Profile {
   name: string; age: number; sex: 'male' | 'female' | 'unspecified';
   heightCm: number; weightKg: number; activity: 0 | 1 | 2 | 3;
   aim: Aim; focus: Area[]; trainDays: number[]; units: 'metric' | 'imperial';
+  /** Used only to pick suggestions. `hours` and `load` describe a worker's days in their own words. */
+  life?: 'school' | 'college' | 'work' | 'other'; hours?: 'day' | 'night' | 'varies'; load?: 'sit' | 'feet' | 'heavy' | 'mix'; skipped?: string[];
 }
 export interface Habit {
   id: string; name: string; area: Area; days: number[]; target: number; unit: string;

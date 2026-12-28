@@ -4,7 +4,8 @@ import type { Data, Habit, Profile } from '../src/lib/types';
 import { addDays, key, lastDays, weekStart, weekday } from '../src/lib/dates';
 import { dayScore, streak, weekPoints } from '../src/lib/score';
 import { RANKS, rankOf, slotOf, xp } from '../src/lib/rank';
-import { suggest, targetsFor } from '../src/lib/plan';
+import { targetsFor } from '../src/lib/plan';
+import { TIPS, startPlan, tipsFor } from '../src/lib/suggest';
 import { macros, parseMeal, searchFoods } from '../src/lib/foods';
 import { analyse, fromLevel, fromVertical, type Pt } from '../src/lib/posture';
 import { context, deviceCoach, parseScan } from '../src/lib/coach';
@@ -57,7 +58,7 @@ describe('plan', () => {
     expect(targetsFor({ ...P, sex: 'female', age: 80, weightKg: 45, heightCm: 145, activity: 0, aim: 'lose' }).kcal).toBeGreaterThanOrEqual(1200);
   });
   it('keeps the first plan small and spreads routines', () => {
-    expect(suggest(['body', 'mind', 'people']).length).toBeLessThanOrEqual(6); expect(suggest(['body']).filter((s) => s.name === 'Drink water')).toHaveLength(1);
+    expect(startPlan({ ...P, focus: ['body', 'mind', 'people'] }).length).toBeLessThanOrEqual(6); expect(startPlan({ ...P, focus: ['body'] }).filter((s) => s.name === 'Drink water')).toHaveLength(1);
     expect(routineFor(2, [1, 3, 5])).toBeNull(); expect(routineFor(1, [1, 3, 5])).not.toBe(routineFor(3, [1, 3, 5]));
   });
 });
@@ -103,4 +104,30 @@ describe('rank', () => {
     expect(slotOf(H({ when: 'evening', remind: '08:00' }))).toBe('evening'); expect(slotOf(H({ remind: '08:00' }))).toBe('morning');
     expect(slotOf(H({ name: 'Read' }))).toBe('evening'); expect(slotOf(H({ name: 'Juggle' }))).toBe('afternoon');
   });
+});
+
+describe('suggestions', () => {
+  const areas = ['body', 'mind', 'looks', 'people', 'work'] as const, names = (p: Partial<Profile>, h: Habit[] = []) => tipsFor({ ...P, ...p }, h).map((t) => t.name);
+  it('gives each group its own, and never another group’s', () => {
+    for (const life of ['school', 'college', 'work'] as const) {
+      const got = tipsFor({ ...P, life, hours: 'day', load: 'sit' });
+      expect(got[0].fit.life).toBe(life); expect(got.every((t) => !t.fit.life || t.fit.life === life)).toBe(true);
+      for (const a of areas) expect(tipsFor({ ...P, life, hours: 'day', load: 'sit', focus: [a] })[0]).toMatchObject({ area: a, fit: { life } });
+    }
+    expect(tipsFor({ ...P, life: 'other' }).every((t) => !t.fit.life)).toBe(true); expect(tipsFor(P).every((t) => !t.fit.life)).toBe(true);
+  });
+  it('tells workers apart by what they said, with something for every answer', () => {
+    for (const hours of ['day', 'night', 'varies'] as const) for (const load of ['sit', 'feet', 'heavy', 'mix'] as const) {
+      const got = tipsFor({ ...P, life: 'work', hours, load });
+      expect(got.some((t) => t.fit.hours === hours)).toBe(true); expect(got.slice(0, 3).some((t) => t.fit.load === load)).toBe(true); expect(got.every((t) => (!t.fit.hours || t.fit.hours === hours) && (!t.fit.load || t.fit.load === load))).toBe(true);
+    }
+    expect(tipsFor({ ...P, life: 'college', hours: 'night', load: 'heavy' }).every((t) => !t.fit.hours && !t.fit.load)).toBe(true);
+  });
+  it('leaves out what is in the plan, was removed, or was skipped', () => {
+    const [a, b, c] = names({ life: 'school' }), rest = names({ life: 'school', skipped: [c] }, [H({ name: a.toUpperCase() }), H({ id: 'x', name: b, archived: T })]);
+    for (const n of [a, b, c]) expect(rest).not.toContain(n); expect(rest.length).toBeGreaterThan(5);
+  });
+  it('offers everything made for the group before any general habit', () => { for (const life of ['school', 'college', 'work'] as const) { const own = tipsFor({ ...P, life, hours: 'varies', load: 'mix', focus: ['work'] }).map((t) => !!t.fit.life); expect(own.lastIndexOf(true)).toBeLessThan(own.indexOf(false)); } });
+  it('has names that fit the habit form and appear once', () => { expect(new Set(TIPS.map((t) => t.name)).size).toBe(TIPS.length); expect(TIPS.every((t) => t.name.length <= 60 && t.days!.length > 0)).toBe(true); });
+  it('starts each group on a different plan', () => { const plans = (['school', 'college', 'work'] as const).map((life) => startPlan({ ...P, life, hours: 'day', load: 'feet', focus: ['body', 'work'] })); expect(new Set(plans.map((x) => JSON.stringify(x))).size).toBe(3); expect(plans.every((x) => x.length <= 6 && x[0].name === 'Drink water')).toBe(true); });
 });

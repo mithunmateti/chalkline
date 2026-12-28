@@ -9,6 +9,7 @@ import { routineFor } from '../lib/workouts';
 import type { Area, Habit, When } from '../lib/types';
 import { Choice, Days, Field, Glyph, Num, Puff, Ring, Sheet, go, toast } from '../ui/kit';
 import { Badge } from '../ui/art';
+import { Suggested } from '../ui/Suggested';
 
 const SKY = { morning: Coffee, afternoon: Sun, evening: Moon };
 export function Today() {
@@ -40,6 +41,7 @@ export function Today() {
       {day === today && due.length > 0 && due.every((h) => isDone(d, h, day)) && <div className="card won" role="status"><Puff /><span className="round"><Check size={20} aria-hidden="true" /></span><div className="grow"><h2>You showed up today</h2><p className="small">{due.length === 1 ? 'Your habit is done.' : `All ${due.length} habits are done.`} {best && best.n > 1 ? `${best.name} is now ${best.n} days in a row.` : 'Come back tomorrow to start a streak.'}</p></div></div>}
       {WHEN.map(([w, label]) => { const I = SKY[w], hs = due.filter((h) => slotOf(h) === w); return (hs.length > 0 || extra[w].length > 0) && <div key={w} className="tight"><h2 className="label"><I size={15} aria-hidden="true" />{label}</h2><ul className="day">{hs.map(habit)}{extra[w]}</ul></div>; })}
       {!due.length && <p className="note">No habits are scheduled for this day. Add one, or enjoy the rest.</p>}
+      {day === today && <Suggested />}
       {d.profile!.focus.includes('people') && <div className="tight"><h2 className="label"><MessagesSquare size={15} aria-hidden="true" />Social step</h2><p className="note">{SOCIAL_STEPS[parse(day).getDate() % SOCIAL_STEPS.length]}</p></div>}
       <button className="btn" onClick={() => setEdit('new')}><Plus size={18} />Add a habit</button>
     </section></div>
