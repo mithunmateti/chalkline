@@ -45,7 +45,7 @@ export function Posture() {
 }
 function draw(c: HTMLCanvasElement, line: { x: number; y: number }[]) {
   const g = c.getContext('2d')!, w = Math.max(3, c.width / 180), base = line.at(-1)!;
-  g.lineWidth = w; g.strokeStyle = '#8FA8D8'; g.beginPath(); g.moveTo(base.x, 0); g.lineTo(base.x, c.height); g.stroke();
-  g.strokeStyle = '#D9B764'; g.beginPath(); line.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
+  g.lineWidth = w; g.strokeStyle = '#4F8DF7'; g.beginPath(); g.moveTo(base.x, 0); g.lineTo(base.x, c.height); g.stroke();
+  g.strokeStyle = '#F2C230'; g.beginPath(); line.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
   g.fillStyle = '#fff'; line.forEach((p) => { g.beginPath(); g.arc(p.x, p.y, w * 2, 0, 7); g.fill(); g.stroke(); });
 }

@@ -9,7 +9,7 @@ import { routineFor } from '../lib/workouts';
 import type { Area, Habit } from '../lib/types';
 import { Choice, Days, Field, Glyph, Head, Lane, Num, Puff, Rings, Sheet, go, toast } from '../ui/kit';
 
-const PART_AREA: Record<string, string> = { Habits: 'work', 'Food log': 'people', Training: 'body' };
+const PART_AREA: Record<string, string> = { Habits: 'work', 'Food log': 'people', Training: 'mind' };
 export function Today() {
   const d = useStore((s) => s.data), [day, setDay] = useState(key()), [edit, setEdit] = useState<Habit | 'new' | null>(null), [burst, setBurst] = useState('');
   const today = key(), due = dueOn(d, day);
@@ -25,7 +25,7 @@ export function Today() {
       <div className="row"><button className="icon" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))}><ChevronLeft /></button>{day !== today && <button className="btn quiet" onClick={() => setDay(today)}>Today</button>}<button className="icon" aria-label="Next day" disabled={day >= today} onClick={() => setDay(addDays(day, 1))}><ChevronRight /></button></div>
     </Head>
     <div className="bento">
-      {day === today && due.length > 0 && due.every((h) => amount(d, h, day) >= h.target) && <section className="lead-slab t-done c-work" role="status"><Puff /><span className="glyph"><Check size={24} aria-hidden="true" /></span><div className="grow"><h2>You showed up today</h2><p>{due.length === 1 ? 'Your habit is done.' : `All ${due.length} habits are done.`} {best && best.n > 1 ? `${best.name} is now ${best.n} days in a row.` : 'Come back tomorrow to start a streak.'}</p></div></section>}
+      {day === today && due.length > 0 && due.every((h) => amount(d, h, day) >= h.target) && <section className="lead-slab t-done c-people" role="status"><Puff /><span className="glyph"><Check size={24} aria-hidden="true" /></span><div className="grow"><h2>You showed up today</h2><p>{due.length === 1 ? 'Your habit is done.' : `All ${due.length} habits are done.`} {best && best.n > 1 ? `${best.name} is now ${best.n} days in a row.` : 'Come back tomorrow to start a streak.'}</p></div></section>}
       <section aria-label="Habits" className="tight t-habits">
         <div>
           <ul className="day">{due.map((h) => { const v = amount(d, h, day), ok = v >= h.target, s = streak(d, h); return <li key={h.id} className={`stroke task c-${h.area}`}><Lane n={v / h.target} />{burst === h.id && ok && <Puff />}
