@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { act, useStore } from '../lib/store';
 import { key, lastDays, pretty } from '../lib/dates';
 import { lockKind, lockScreen } from '../lib/platform';
-import { Bob, Choice, Field, Head, toast } from '../ui/kit';
+import { Choice, Field, Head, toast } from '../ui/kit';
 
 const HOW = { desktop: 'On this laptop, the session fills the screen and stays on top of everything else until it ends.', android: 'On this phone, Android pins the app to the screen until the session ends.', ios: 'iPhones don’t let apps lock the screen by themselves. For a hard lock, turn on Guided Access in your phone’s Accessibility settings.', browser: 'In a browser, the session goes full screen but can’t stop you leaving.' };
 export function Focus() {
@@ -24,6 +24,6 @@ function Lock({ run, blocklist, finish }: { run: { began: number; mins: number; 
   const total = run.mins * 60, [left, setLeft] = useState(total), [ask, setAsk] = useState(0), ref = useRef<HTMLDivElement>(null), ended = useRef(false);
   useEffect(() => { ref.current?.focus(); const t = setInterval(() => { const l = Math.max(0, Math.ceil(total - (Date.now() - run.began) / 1000)); setLeft(l); setAsk((a) => (a > 1 ? a - 1 : a)); if (!l && !ended.current) { ended.current = true; finish(true); } }, 1000); const warn = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener('beforeunload', warn); return () => { clearInterval(t); removeEventListener('beforeunload', warn); }; }, []);
   // Leaving takes ten seconds on purpose: long enough for an urge to pass, never a trap.
-  return <div className="lock" role="dialog" aria-modal="true" aria-label="Focus session" ref={ref} tabIndex={-1}><div className="drop" style={{ height: `${(1 - left / total) * 30}%` }} aria-hidden="true"><Bob /></div><h1>{run.label}</h1><div className="clock display" role="timer">{String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}</div>
+  return <div className="lock" role="dialog" aria-modal="true" aria-label="Focus session" ref={ref} tabIndex={-1}><div className="level" style={{ height: `${(left / total) * 100}%` }} aria-hidden="true" /><h1>{run.label}</h1><div className="clock display" role="timer">{String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}</div>
     {!ask ? <button className="btn" onClick={() => setAsk(11)}>End early</button> : <><p>{blocklist.length ? `Is this for ${blocklist.slice(0, 3).join(' or ')}?` : 'Is it worth stopping?'} <span className="soft">Take a breath first.</span></p><div className="row wrap"><button className="btn" onClick={() => setAsk(0)}>Keep going</button><button className="btn" disabled={ask > 1} onClick={() => finish(false)}>{ask > 1 ? `End in ${ask - 1} s` : 'End session'}</button></div></>}</div>;
 }
