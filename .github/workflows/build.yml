@@ -1,0 +1,95 @@
+name: Build every platform
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'build-${{ github.ref }}', cancel-in-progress: true }
+env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+jobs:
+  desktop:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, script: 'dist:win', exe: release/win-unpacked/Chalkline.exe, run: '' }
+          - { name: macOS, os: macos-latest, script: 'dist:mac', exe: release/mac-arm64/Chalkline.app/Contents/MacOS/Chalkline, run: '' }
+          - { name: Linux, os: ubuntu-latest, script: 'dist:linux', exe: release/linux-unpacked/chalkline, run: 'xvfb-run -a' }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run ${{ matrix.script }} -- --publish never
+      - name: Open the packaged app and use it
+        run: |
+          npm install --no-save playwright@1.63.0
+          curl -fsSL -o person.jpg https://storage.googleapis.com/mediapipe-assets/male_full_height_hands.jpg
+          PHOTO=person.jpg ${{ matrix.run }} node e2e/desktop.cjs "${{ matrix.exe }}"
+      - if: matrix.name == 'macOS'
+        run: for a in release/mac*/Chalkline.app; do codesign --verify --deep --strict "$a" && lipo -archs "$a/Contents/MacOS/Chalkline"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.zip
+            release/*.dmg
+            release/*.AppImage
+            release/*.deb
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run android:apk
+      - run: mkdir -p release && cp android/app/build/outputs/apk/debug/app-debug.apk release/Chalkline-android.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, script: bash e2e/android.sh release/Chalkline-android.apk }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: Android, path: "release/*.apk\nandroid-screen.png" }
+  iphone:
+    name: iPhone
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && npx cap sync ios
+      - name: Open the app on a simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath sim CODE_SIGNING_ALLOWED=NO build | tail -30
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null
+          xcrun simctl install "$ID" sim/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" app.chalkline.mobile; sleep 25
+          xcrun simctl io "$ID" screenshot iphone-screen.png
+          xcrun simctl spawn "$ID" launchctl list | grep app.chalkline.mobile
+      - name: Build the unsigned iPhone app
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tail -30
+          mkdir -p Payload release && cp -R dev/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry release/Chalkline-iphone-unsigned.ipa Payload
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: iPhone, path: "release/*.ipa\niphone-screen.png" }

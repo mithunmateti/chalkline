@@ -15,9 +15,9 @@
     "test": "vitest run tests",
     "e2e": "node e2e/run.cjs",
     "desktop": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win zip --x64",
-    "dist:mac": "npm run build && electron-builder --mac zip",
-    "dist:linux": "npm run build && electron-builder --linux AppImage",
+    "dist:win": "npm run build && electron-builder --win --x64 --arm64",
+    "dist:mac": "npm run build && electron-builder --mac --x64 --arm64",
+    "dist:linux": "npm run build && electron-builder --linux --x64 --arm64",
     "android:sync": "npm run build && cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "server": "node server/server.mjs"
@@ -64,21 +64,39 @@
     ],
     "icon": "public/icon-512.png",
     "win": {
-      "target": "zip",
-      "signAndEditExecutable": false
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "signExecutable": false
     },
     "linux": {
-      "target": "AppImage",
-      "category": "Lifestyle"
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Lifestyle",
+      "maintainer": "Chalkline <noreply@github.com>"
     },
     "mac": {
-      "target": "zip",
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.healthcare-fitness",
       "extendInfo": {
         "NSCameraUsageDescription": "Used for posture checks. Photos stay on this Mac."
-      }
+      },
+      "identity": "-",
+      "hardenedRuntime": false
     },
-    "publish": null
+    "publish": null,
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
   },
-  "homepage": "https://localhost"
+  "homepage": "https://github.com/mithunmateti/chalkline"
 }

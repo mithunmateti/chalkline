@@ -10,5 +10,5 @@ const { _electron } = require('playwright'), assert = require('node:assert'), os
   await p.getByRole('button', { name: 'End early' }).click(); await p.getByRole('button', { name: 'End session' }).click({ timeout: 15000 }); await p.waitForTimeout(400); assert.equal(await kiosk(), false, 'unlocked');
   await p.getByRole('button', { name: 'Posture' }).click(); if (process.env.PHOTO) { await p.getByRole('radio', { name: 'Front-on' }).click(); await p.locator('input[type=file]').setInputFiles(process.env.PHOTO); await p.getByText('This check').waitFor({ timeout: 40000 }); }
   assert.equal(await p.evaluate(() => typeof window.require), 'undefined'); await p.reload(); await p.getByRole('heading', { name: 'Posture', level: 1 }).waitFor();
-  console.log('desktop app: pass'); await app.close(); fs.rmSync(dir, { recursive: true });
+  console.log('desktop app: pass'); await app.close(); try { fs.rmSync(dir, { recursive: true, maxRetries: 5 }); } catch { /* Windows can hold files briefly. */ }
 })().catch((e) => { console.error('desktop app: FAIL', e.message); process.exit(1); });
