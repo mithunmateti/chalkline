@@ -4,6 +4,14 @@ Habits, training, food, focus and posture in one app, for phone and laptop. Free
 
 It covers the same jobs as a popular self-improvement app, with its own name, design, words and code. Research notes and the honest feature comparison are in `replica/`.
 
+## Use it
+
+Open https://mithunmateti.github.io/chalkline/ on any phone, tablet or computer. To give it an icon and use it offline, install it from Settings inside the app. Each browser keeps its own log, so save a backup from Settings now and then.
+
+Every push to `main` tests the app and updates the site (`.github/workflows/web.yml`). This needs Settings, Pages, Source set to "GitHub Actions" once.
+
+The sections below are only for people who want separate installable apps.
+
 ## Run it on a laptop
 
 - **Windows:** unzip `Chalkline-1.0.0-win.zip` and open `Chalkline.exe`. It isn't code-signed (certificates cost money), so Windows may warn you the first time.

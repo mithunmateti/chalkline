@@ -1,13 +1,19 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { emptyData, act, useStore, validData } from '../lib/store';
 import { targetsFor } from '../lib/plan';
 import { key } from '../lib/dates';
 import { sync } from '../lib/social';
-import { allowReminders, native } from '../lib/platform';
+import { allowReminders, canInstall, install, installed, native } from '../lib/platform';
 import type { AiSettings, Profile } from '../lib/types';
 import { Choice, Field, Head, Num, Sheet, go, toast } from '../ui/kit';
 import { BodyFields } from '../ui/ProfileFields';
 
+function Install() {
+  const [ready, setReady] = useState(canInstall());
+  useEffect(() => { const f = () => setReady(true); addEventListener('installable', f); return () => removeEventListener('installable', f); }, []);
+  if (installed()) return null;
+  return <section className="tight"><h2>Install Chalkline</h2>{ready ? <><p className="small soft">Gives it its own icon and window. It also works offline.</p><button className="btn main" style={{ justifySelf: 'start' }} onClick={async () => { const ok = await install(); setReady(canInstall()); if (ok) toast('Chalkline installed'); }}>Install app</button></> : <p className="small soft">On iPhone or iPad, tap Share, then “Add to Home Screen”. On Mac Safari, choose File, then “Add to Dock”. In Chrome or Edge, open the browser menu and look for Install.</p>}</section>;
+}
 export function Settings() {
   const { data: d, ai, server, setAi, setServer, replace } = useStore(), [p, setP] = useState<Profile>(d.profile!), [t, setT] = useState(d.targets), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [wipe, setWipe] = useState(false), [show, setShow] = useState(false), file = useRef<HTMLInputElement>(null);
   const exportFile = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = `chalkline-${key()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('Backup saved'); };
@@ -17,6 +23,7 @@ export function Settings() {
     <form className="panel stack" onSubmit={(e) => { e.preventDefault(); act.profile(p); setT(targetsFor(p)); toast('Profile saved, targets updated'); }}><h2>You</h2><Field label="Name"><input required maxLength={40} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></Field><BodyFields p={p} up={(x) => setP({ ...p, ...x })} /><button className="btn main" style={{ justifySelf: 'start' }}>Save profile</button></form>
     <form className="panel stack" onSubmit={(e) => { e.preventDefault(); act.set(() => ({ targets: t })); toast('Targets saved'); }}><h2>Daily food targets</h2><div className="cols"><Field label="Calories"><Num value={t.kcal} min={1200} max={8000} onChange={(kcal) => setT({ ...t, kcal })} /></Field><Field label="Protein (g)"><Num value={t.p} max={500} onChange={(x) => setT({ ...t, p: x })} /></Field><Field label="Carbs (g)"><Num value={t.c} max={1200} onChange={(c) => setT({ ...t, c })} /></Field><Field label="Fat (g)"><Num value={t.f} max={500} onChange={(f) => setT({ ...t, f })} /></Field></div><button className="btn main" style={{ justifySelf: 'start' }}>Save targets</button></form>
   </div><div className="stack">
+    <Install />
     <section className="tight"><h2>Coach and photo scan</h2><Choice label="Where answers come from" value={ai.provider} options={[['device', 'This device'], ['gemini', 'Google Gemini'], ['compatible', 'Ollama or other']]} onChange={pick} />
       {ai.provider === 'device' && <p className="small soft">Rule-based, private and offline. It can’t read food photos.</p>}
       {ai.provider === 'gemini' && <><p className="small soft">Create a free key at aistudio.google.com. On the free plan, Google may use what you send to improve its products. That includes your questions, log summary and meal photos.</p><Field label="API key"><input type="password" autoComplete="off" value={ai.key} onChange={(e) => setAi({ key: e.target.value.trim() })} /></Field><Field label="Model"><input value={ai.model} onChange={(e) => setAi({ model: e.target.value.trim() })} /></Field></>}

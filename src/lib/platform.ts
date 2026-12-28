@@ -21,6 +21,12 @@ export async function lockScreen(on: boolean) {
     else if (document.fullscreenElement) await document.exitFullscreen();
   } catch { /* The timer still runs if the system refuses the lock. */ }
 }
+interface InstallEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
+let installEvent: InstallEvent | null = null;
+export const installed = () => native || !!desktop || matchMedia('(display-mode: standalone)').matches;
+if (typeof window !== 'undefined') addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e as InstallEvent; dispatchEvent(new Event('installable')); });
+export const canInstall = () => !!installEvent;
+export async function install() { const e = installEvent; if (!e) return false; installEvent = null; await e.prompt(); return (await e.userChoice).outcome === 'accepted'; }
 export async function allowReminders(): Promise<boolean> {
   if (native) return (await LocalNotifications.requestPermissions()).display === 'granted';
   if (!('Notification' in window)) return false;

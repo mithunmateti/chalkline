@@ -5,7 +5,7 @@ import { key, lastDays, pretty } from '../lib/dates';
 import { lockKind, lockScreen } from '../lib/platform';
 import { Bob, Choice, Field, Head, toast } from '../ui/kit';
 
-const HOW = { desktop: 'On this laptop, the session fills the screen and stays on top of everything else until it ends.', android: 'On this phone, Android pins the app to the screen until the session ends.', ios: 'iPhones don’t let apps lock the screen by themselves. For a hard lock, turn on Guided Access in your phone’s Accessibility settings.', browser: 'In a browser, the session goes full screen but can’t stop you leaving. The laptop app can.' };
+const HOW = { desktop: 'On this laptop, the session fills the screen and stays on top of everything else until it ends.', android: 'On this phone, Android pins the app to the screen until the session ends.', ios: 'iPhones don’t let apps lock the screen by themselves. For a hard lock, turn on Guided Access in your phone’s Accessibility settings.', browser: 'In a browser, the session goes full screen but can’t stop you leaving.' };
 export function Focus() {
   const d = useStore((s) => s.data), [mins, setMins] = useState(25), [label, setLabel] = useState(''), [app, setApp] = useState(''), [run, setRun] = useState<{ began: number; mins: number; label: string } | null>(null);
   const week = d.focus.filter((f) => lastDays(7).includes(f.date)).reduce((t, f) => t + f.minutes, 0);

@@ -7,6 +7,7 @@ export interface Challenge { id: string; title: string; unit: string; target: nu
 export interface Social { friends: Friend[]; challenges: Challenge[] }
 
 async function call<T>(path: string, body: unknown = {}, server = useStore.getState().server): Promise<T> {
+  if (location.protocol === 'https:' && /^http:\/\/(?!localhost|127\.0\.0\.1)/i.test(server.url)) throw new Error('The web app can only reach servers that start with https://. Browsers block plain http addresses.');
   let r: Response;
   try {
     r = await fetch(server.url.replace(/\/+$/, '') + path, { method: 'POST', signal: AbortSignal.timeout(12000), headers: { 'content-type': 'application/json', authorization: `Bearer ${server.token}` }, body: JSON.stringify(body) });
