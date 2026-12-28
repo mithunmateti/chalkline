@@ -19,7 +19,7 @@ function setLock(on) {
 }
 function create() {
   win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 380, minHeight: 600, backgroundColor: '#2B2BF0', autoHideMenuBar: true, title: 'Chalkline',
+    width: 1280, height: 860, minWidth: 380, minHeight: 600, backgroundColor: '#2F2E5C', autoHideMenuBar: true, title: 'Chalkline',
     icon: path.join(DIST, 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });

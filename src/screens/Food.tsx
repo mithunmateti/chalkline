@@ -6,7 +6,7 @@ import { eaten, mealsOn } from '../lib/score';
 import { macros, parseMeal, searchFoods } from '../lib/foods';
 import { type ScanItem, aiReady, lookupBarcode, scanFood } from '../lib/coach';
 import type { Meal, Slot } from '../lib/types';
-import { Choice, Field, Fit, Head, Meter, Num, Sheet, go, toast } from '../ui/kit';
+import { Choice, Field, Head, Meter, Num, Sheet, go, toast } from '../ui/kit';
 import { shrink } from '../ui/image';
 
 const SLOTS: Slot[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -19,7 +19,7 @@ export function Food() {
   const read = () => { const r = parseMeal(text); setMissed(r.missed); if (r.found.length) setDraft(r.found.map((p) => ({ name: `${p.food.name}, ${p.grams} g`, ...macros(p) }))); };
   const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
   const photo = (f?: File) => f && run(async () => { const { base64, mime } = await shrink(f); setDraft(await scanFood(ai, base64, mime)); });
-  return <><Head title="Food" sub={pretty(day)} hero={<><div className="display huge"><Fit max={340} stretch={Math.round(60 + 80 * Math.min(1, Math.max(0, left / t.kcal)))}>{String(Math.abs(left))}</Fit></div><p>{left >= 0 ? 'kcal left today' : 'kcal over target. Tomorrow is a new day.'}</p></>}><div className="row"><button className="icon" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))}><ChevronLeft /></button><button className="icon" aria-label="Next day" disabled={day >= key()} onClick={() => setDay(addDays(day, 1))}><ChevronRight /></button></div></Head>
+  return <><Head title="Food" sub={pretty(day)} hero={<><div className="hero-main"><span className="display huge four" style={{ fontStretch: `${Math.round(80 + 35 * Math.min(1, Math.max(0, left / t.kcal)))}%` }}>{Math.abs(left)}</span><p>{left >= 0 ? 'kcal left today' : 'kcal over target. Tomorrow is a new day.'}</p></div></>}><div className="row"><button className="icon" aria-label="Previous day" onClick={() => setDay(addDays(day, -1))}><ChevronLeft /></button><button className="icon" aria-label="Next day" disabled={day >= key()} onClick={() => setDay(addDays(day, 1))}><ChevronRight /></button></div></Head>
     <div className="split"><section className="stack">
       <form className="tight" onSubmit={(x) => { x.preventDefault(); read(); }}><Field label="What did you eat?"><textarea rows={2} placeholder="2 eggs, 100 g rice and a banana" value={text} onChange={(x) => { setText(x.target.value); setMissed([]); }} onKeyDown={(x) => { if (x.key === 'Enter' && !x.shiftKey) { x.preventDefault(); read(); } }} /></Field>
         {hits.length > 0 && <div className="chips">{hits.map((f) => <button type="button" key={f.name} className="chip" onClick={() => { setDraft([{ name: `${f.name}, ${f.unit} g`, ...macros({ food: f, grams: f.unit }) }]); setMissed([]); }}>{f.name}</button>)}</div>}
