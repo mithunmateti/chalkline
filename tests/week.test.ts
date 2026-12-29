@@ -35,7 +35,8 @@ describe('weekly plan on the device', () => {
 });
 describe('weekly plan from an AI', () => {
   const d = make([H('a'), H('b')], () => 10), add = { kind: 'add', name: 'Tidy desk', area: 'work', when: 'evening', amount: 1, unit: '', days: ['Mon'], why: 'Quick.' };
-  it('is told nothing personal', () => { const s = JSON.stringify(weekFacts({ ...d, profile: { ...profile, note: { text: 'SECRET', date: T }, gender: 'man', pronouns: 'he/him' } }, T)); for (const x of ['Nameless', 'SECRET', '180', '81', 'he/him', 'gender', '"30"']) expect(s).not.toContain(x); expect(s).toContain('done 14 of 14 times'); });
+  it('is told nothing personal', () => { const s = JSON.stringify(weekFacts({ ...d, profile: { ...profile, note: { text: 'SECRET', date: T }, gender: 'man', pronouns: 'he/him' } }, T)); for (const x of ['Nameless', 'SECRET', '180', '81', 'he/him', 'gender', 'rough', '"30"']) expect(s).not.toContain(x); expect(s).toContain('done 14 of 14 times'); });
+  it('is sent only what the plan screen lists', () => { expect(Object.keys(weekFacts({ ...d, profile: { ...profile, life: 'work', hours: 'day', load: 'sit' } }, T)).sort()).toEqual(['ageGroup', 'daysFilledBy', 'focusMinutesInTwoWeeks', 'habits', 'openGoals', 'trainingDays', 'turnedDown', 'wantsToWorkOn', 'workIs', 'workoutsInTwoWeeks', 'worksAt']); });
   it('reads a good answer, even in a code block', () => { const w = parseWeek(d, '```json\n' + reply([add, { kind: 'target', ref: 'h1', amount: 12, why: 'Going well.' }], 'Nice.') + '\n```')!; expect(w.note).toBe('Nice.'); expect(w.changes).toHaveLength(2); expect(w.changes[0]).toMatchObject({ seed: { days: [1] } }); });
   it('caps a big jump', () => { expect(parseWeek(d, reply([{ kind: 'target', ref: 'h1', amount: 500, why: 'x' }]))!.changes[0]).toMatchObject({ to: 15 }); });
   it('drops anything unsafe, unknown, repeated or broken', () => {

@@ -46,7 +46,7 @@ Home counts the days you show up, in runs of 30. Anything logged counts. One mis
 
 ## Weekly plan
 
-Once a week Today offers to look at the last two weeks and suggest what to ease, raise, add or remove. With an AI connected it writes the suggestions; without one, simple rules do (`src/lib/week.ts`). Nothing changes until you agree, and past days keep the amounts they had. The AI gets habit names and how often they were done, goal titles, workout and focus totals, adult or not, and what fills your days. It never gets your name, body details, food or note. Gemini is for adults, because of Google's age rule.
+Once a week Today offers to look at the last two weeks and suggest what to ease, raise, add or remove. With an AI connected it writes the suggestions; without one, simple rules do (`src/lib/week.ts`). Nothing changes until you agree, and past days keep the amounts they had. The AI gets habit names and how often they were done, goal titles, chosen areas, training days, workout and focus totals, suggestions turned down, adult or not, and what fills your days (with work hours and type). The app doesn't add your name, height, weight, food, rough days or note. Gemini is for adults, because of Google's age rule.
 
 ## Breathing
 
