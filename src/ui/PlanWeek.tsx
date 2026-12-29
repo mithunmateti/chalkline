@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck, Sparkles } from 'lucide-react';
+import { CalendarCheck, CalendarPlus } from 'lucide-react';
 import { act, retarget, useStore } from '../lib/store';
 import { aiReady } from '../lib/coach';
 import { toHabit } from '../lib/plan';
@@ -30,7 +30,7 @@ export function PlanWeek({ onClose }: { onClose: () => void }) {
       {ready ? <p className="soft">Coach suggests a few changes, and you choose which to keep. {google ? 'It uses Google’s AI, which is' : 'The AI you connected is'} sent your habits and how often you did them, your goals’ titles, what you want to work on, training days, workout and focus totals, suggestions you turned down, whether you’re an adult, and what fills your days, including work hours and type. Your name, height, weight, food, rough days and note aren’t sent, unless you typed them into a habit or goal.{google && ' On the free plan, Google may keep it to improve its products.'}</p>
         : <p className="soft">Suggestions come from your own log, on this device. {young ? 'Google’s AI is for people over 18, so Coach can’t write this one for you.' : 'For a plan written for you, connect Coach with a free key from Google.'}</p>}
       {err && <p className="note err" role="alert">{err}</p>}
-      <div className="row wrap">{ready && <button className="btn main" disabled={busy} onClick={ask}><Sparkles size={18} />{busy ? 'Planning…' : 'Plan with Coach'}</button>}<button className={`btn ${ready ? '' : 'main'}`} disabled={busy} onClick={() => show(deviceWeek(d))}>Plan on this device</button>{!ready && !young && <button className="btn" onClick={() => { onClose(); go('setup'); }}>Connect Coach</button>}</div></>
+      <div className="row wrap">{ready && <button className="btn main" disabled={busy} onClick={ask}><CalendarPlus size={18} />{busy ? 'Planning…' : 'Plan with Coach'}</button>}<button className={`btn ${ready ? '' : 'main'}`} disabled={busy} onClick={() => show(deviceWeek(d))}>Plan on this device</button>{!ready && !young && <button className="btn" onClick={() => { onClose(); go('setup'); }}>Connect Coach</button>}</div></>
     : <>{week.note && <p>{week.note}</p>}{week.changes.length ? <><ul className="rows picks">{week.changes.map((c, i) => <li key={i}><label><input type="checkbox" checked={!off.has(i)} onChange={() => setOff((o) => { const n = new Set(o); if (!n.delete(i)) n.add(i); return n; })} /><span className="grow"><strong>{title(c)}</strong><span className="small soft">{c.why}</span></span></label></li>)}</ul>
       <div className="row wrap"><button className="btn main" disabled={off.size === week.changes.length} onClick={use}>Use these changes</button><button className="btn" onClick={() => { planned(); toast('Plan kept as it is'); onClose(); }}>Keep my plan</button></div><p className="small soft">Past days and streaks stay as they were.</p></>
       : <><p>Your plan fits for now, so there’s nothing to change.</p><button className="btn main" style={{ justifySelf: 'start' }} onClick={() => { planned(); onClose(); }}>Keep my plan</button></>}</>}</Sheet>;

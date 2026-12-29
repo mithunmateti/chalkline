@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImageUp, Sparkles } from 'lucide-react';
+import { ImageUp, Send } from 'lucide-react';
 import { act, useStore } from '../lib/store';
 import { key } from '../lib/dates';
 import { type PhotoReview, aiReady, reviewPhoto } from '../lib/coach';
@@ -36,7 +36,7 @@ function PhotoTool({ kind }: { kind: 'outfit' | 'physique' }) {
     {photo && !res && <>{kind === 'outfit' && <Field label="What’s it for? (optional)"><input maxLength={80} placeholder="A friend’s birthday" value={occasion} onChange={(e) => setOccasion(e.target.value)} /></Field>}
       <p className="note small">This exact picture will be sent to {google ? 'Google. On the free plan, Google may keep it to improve its products, and people may look at it.' : ai.base.replace(/^https?:\/\//, '').split('/')[0] + '.'} Check that your face is covered. The app doesn’t save the photo.</p></>}
     {err && <p className="note err" role="alert">{err}</p>}
-    <div className="row wrap">{photo && !res && <button className="btn main" disabled={!!busy} onClick={send}><Sparkles size={18} />{busy || 'Send for feedback'}</button>}<label className={`btn ${photo && !res ? '' : 'main'}`}><ImageUp size={18} />{photo ? 'Another photo' : 'Choose or take a photo'}<input hidden type="file" accept="image/*" disabled={!!busy} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label></div>
+    <div className="row wrap">{photo && !res && <button className="btn main" disabled={!!busy} onClick={send}><Send size={18} />{busy || 'Send for feedback'}</button>}<label className={`btn ${photo && !res ? '' : 'main'}`}><ImageUp size={18} />{photo ? 'Another photo' : 'Choose or take a photo'}<input hidden type="file" accept="image/*" disabled={!!busy} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label></div>
   </section><aside className="stack">{res && <Result r={res} />}{res && kind === 'physique' && <button className="btn" onClick={() => go('train')}>See workouts</button>}<History kind={kind} empty={t.empty} open={(r) => { setPhoto(null); setRes(r); }} />
     <p className="small soft">{kind === 'outfit' ? 'One AI’s taste, not a verdict. Wear what you like.' : 'There’s no score here on purpose. An AI can misjudge light and angles, and it isn’t medical advice.'}</p></aside></div></>;
 }

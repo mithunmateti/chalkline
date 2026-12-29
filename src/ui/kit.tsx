@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { Brain, ChevronLeft, Dumbbell, MessagesSquare, Sparkles, Target, X } from 'lucide-react';
+import { Brain, ChevronLeft, Dumbbell, MessagesSquare, Shirt, Target, X } from 'lucide-react';
 import type { Area } from '../lib/types';
 import { create } from 'zustand';
 
@@ -22,7 +22,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => e.target === ref.current && onClose()}><div>
     <div className="row between"><h2 id={id}>{title}</h2><button className="icon" aria-label="Close" onClick={onClose}><X /></button></div>{children}</div></dialog>;
 }
-const GLYPH = { body: Dumbbell, mind: Brain, looks: Sparkles, people: MessagesSquare, work: Target };
+const GLYPH = { body: Dumbbell, mind: Brain, looks: Shirt, people: MessagesSquare, work: Target };
 /** Each life area keeps the same symbol and colour everywhere. */
 export const Glyph = ({ area }: { area: Area }) => { const I = GLYPH[area]; return <span className={`glyph c-${area}`} aria-hidden="true"><I size={20} /></span>; };
 /** Pages opened from another page, and where their back button leads. */

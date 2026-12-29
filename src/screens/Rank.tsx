@@ -7,7 +7,7 @@ import { Head, Meter, go } from '../ui/kit';
 
 export function Rank() {
   const d = useStore((s) => s.data), total = useMemo(() => xp(d), [d]), { level, next, share } = rankOf(total);
-  return <><Head title="Your rank" sub="Every day you log lays a few more bricks." /><div className="split">
+  return <><Head title="Your rank" sub="Every day you log lays a few more bricks" /><div className="split">
     <div className="stack"><div><strong className="huge num">{total.toLocaleString()}</strong><p className="soft">{next ? `XP so far. ${(next.xp - total).toLocaleString()} more to ${next.name}.` : 'XP so far. You’ve reached the top.'}</p></div>
     <ol className="wall" reversed aria-label="All ranks">{[...RANKS].reverse().map((r, i) => { const n = RANKS.length - i, now = n === level; return <li key={r.name} className={now ? 'now' : n < level ? 'laid' : ''} style={{ '--c': r.color } as CSSProperties} aria-current={now ? 'step' : undefined}>
       <div><strong>{r.name}</strong><span className="small">{r.note}</span></div><div><strong className="num">{r.xp.toLocaleString()} XP</strong><span className="small">{now ? 'You’re here' : n < level ? 'Laid' : 'Ahead'}</span></div>{now && <span className="bricks" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} className={k < Math.ceil(share * 12) ? 'on' : ''} />)}</span>}</li>; })}</ol></div>

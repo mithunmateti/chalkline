@@ -20,7 +20,7 @@ export function Train() {
  const fit = !!d.profile!.fit;
   if (live) return <Session live={live} setLive={setLive} />;
   const next = sessionFor(d, weekday(key()), where === 'Gym');
-  return <><Head title="Workout" sub={next ? `Today’s session is ${next.name.toLowerCase()}.` : 'Today is a rest day in your plan.'} />
+  return <><Head title="Workout" sub={next ? `Today’s session is ${next.name.toLowerCase()}` : 'Today is a rest day in your plan'} />
     <div className="split"><section className="tight">
       <Choice seg="pill" label="Where are you training?" value={where} options={[['Home', 'Home'], ['Gym', 'Gym']]} onChange={(w) => { setWhere(w); localStorage.setItem('chalkline-where', w); }} />
       {next && <section className="card pickup stack"><div className="tight"><h2>{next.name}</h2><p>{next.note} About {next.minutes} min.</p></div><p style={{ fontWeight: 650 }}>{next.moves.map((m) => m.name).join(', ')}</p><div className="row"><button className="btn main" onClick={() => begin(next)} aria-label={`Start ${next.name}`}>Start</button><button className="btn" onClick={() => setOpen(next)} aria-label={`View ${next.name}`}>View</button><button className="btn quiet" onClick={() => begin(shortOf(next))}>Just 5 minutes</button></div></section>}
