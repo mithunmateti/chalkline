@@ -26,7 +26,7 @@ const GLYPH = { body: Dumbbell, mind: Brain, looks: Sparkles, people: MessagesSq
 /** Each life area keeps the same symbol and colour everywhere. */
 export const Glyph = ({ area }: { area: Area }) => { const I = GLYPH[area]; return <span className={`glyph c-${area}`} aria-hidden="true"><I size={20} /></span>; };
 /** Pages opened from another page, and where their back button leads. */
-export const PARENT: Record<string, string> = { food: 'coach', posture: 'coach', outfit: 'coach', physique: 'coach', voice: 'coach', breathe: 'coach', chat: 'coach', goals: 'today', rank: 'today', progress: 'today', setup: 'today' };
+export const PARENT: Record<string, string> = { food: 'coach', posture: 'coach', outfit: 'coach', physique: 'coach', voice: 'coach', breathe: 'coach', body: 'train', chat: 'coach', goals: 'today', rank: 'today', progress: 'today', setup: 'today' };
 export function Head({ title, sub, hero, children }: { title: string; sub?: ReactNode; hero?: ReactNode; children?: ReactNode }) {
   const up = PARENT[useNav((s) => s.at)];
   return <header className="head"><div className="head-row">{up && <button className="round back" aria-label="Back" onClick={() => go(up)}><ChevronLeft size={20} /></button>}<div className="grow"><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{children}</div>{hero && <div className="hero">{hero}</div>}</header>;

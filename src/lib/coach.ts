@@ -3,7 +3,7 @@ import { key, lastDays, weekday } from './dates';
 import { amount, consistency, dayScore, dueOn, eaten, isDone, streak, targetOn } from './score';
 import { FOODS, macros } from './foods';
 import { SOCIAL_STEPS } from './plan';
-import { routineFor } from './workouts';
+import { lastCheck, sessionFor } from './body';
 
 export interface Reply { text: string; actions?: CoachAction[] }
 const go = (label: string, to: string): CoachAction => ({ label, kind: 'go', to });
@@ -34,8 +34,9 @@ export function deviceCoach(d: Data, q: string, today = key()): Reply {
     const picks = FOODS.filter((f) => f.p / f.kcal > (p > 25 ? 0.09 : 0.03) && f.unit >= 50).map((food) => ({ food, m: macros({ food, grams: food.unit }) })).filter((x) => x.m.kcal <= k && x.m.kcal > 60).sort((a, b) => b.m.p - a.m.p).slice(0, 3);
     return { text: `You have about ${k} kcal and ${Math.max(0, p)} g of protein left today.` + (picks.length ? ` These fit:\n${picks.map((x) => `• ${x.food.name}, one ${x.food.piece}: ${x.m.kcal} kcal, ${Math.round(x.m.p)} g protein`).join('\n')}` : ''), actions: [go('Log a meal', 'food')] };
   }
+  if (has('taller', 'height', 'grow')) return { text: (d.profile?.age ?? 18) < 18 ? 'No exercise or supplement makes you taller. Genes decide most of it. Sleeping 8 to 10 hours, eating enough and staying active help your body do its part. If you’re worried about your growth, ask a doctor.' : 'Most people stop growing by their late teens, and no exercise changes that. Better posture helps you use the height you have.', actions: [go('Open body plan', 'body')] };
   if (has('train', 'workout', 'work out', 'exercise', 'gym', 'muscle', 'strength', 'strong')) {
-    const r = routineFor(weekday(today), d.profile?.trainDays ?? []);
+    const r = sessionFor(d, weekday(today));
     const week = d.workouts.filter((w) => lastDays(7, today).includes(w.date)).length;
     return { text: `${r ? `Today is a training day. I’d do “${r.name}”, about ${r.minutes} minutes.` : 'Today is a rest day in your plan. Fifteen minutes of mobility is plenty.'} You’ve logged ${week} ${week === 1 ? 'session' : 'sessions'} in the last 7 days.`, actions: [go('Open training', 'train')] };
   }
@@ -74,6 +75,7 @@ export function context(d: Data, today = key()) {
     `Eaten ${e.kcal}/${d.targets.kcal} kcal, protein ${Math.round(e.p)}/${d.targets.p} g.`,
     `Workouts in last 7 days: ${d.workouts.filter((w) => lastDays(7, today).includes(w.date)).map((w) => w.name).join(', ') || 'none'}.`,
     `Open goals: ${d.goals.filter((g) => !g.doneOn).map((g) => `${g.title} ${g.current}/${g.target} ${g.unit} by ${g.due}`).join('; ') || 'none'}.`,
+    p?.fit && p.age >= 18 && `Fitness goals: ${p.fit.goals.join(', ')}.${lastCheck(d) ? ` Last check: ${lastCheck(d)!.pushups} push-ups, ${lastCheck(d)!.squats} squats, ${lastCheck(d)!.plank} s plank.` : ''}`,
     d.posture.length ? `Latest posture score ${d.posture.at(-1)!.score}.` : '',
   ].filter(Boolean).join('\n');
 }

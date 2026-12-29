@@ -1,5 +1,5 @@
-export interface Move { name: string; unit: 'reps' | 'sec'; sets: number; amount: number; cue: string; muscles: string }
-export interface Routine { name: string; where: 'Home' | 'Gym'; minutes: number; note: string; moves: Move[] }
+export interface Move { name: string; unit: 'reps' | 'sec'; sets: number; amount: number; cue: string; muscles: string; kg?: number }
+export interface Routine { name: string; where: 'Home' | 'Gym'; minutes: number; note: string; moves: Move[]; /** Made for this person, so its amounts are used as they are. */ exact?: true }
 const M = (name: string, sets: number, amount: number, muscles: string, cue: string, unit: 'reps' | 'sec' = 'reps'): Move => ({ name, sets, amount, muscles, cue, unit });
 export const ROUTINES: Routine[] = [
   { name: 'Bodyweight push', where: 'Home', minutes: 25, note: 'Chest, shoulders and triceps. No equipment.', moves: [

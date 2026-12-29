@@ -5,7 +5,7 @@ import { key, lastDays, parse, pretty, weekday } from '../lib/dates';
 import { amount, canEase, dayScore, dueOn, easiest, eaten, isDone, streak, targetOn } from '../lib/score';
 import { AREAS, LIBRARY, SOCIAL_STEPS } from '../lib/plan';
 import { WHEN, firstDay, rankOf, slotOf, xp } from '../lib/rank';
-import { routineFor } from '../lib/workouts';
+import { sessionFor } from '../lib/body';
 import type { Area, Habit, When } from '../lib/types';
 import { Choice, Days, Field, Glyph, Num, Puff, Sheet, go, toast } from '../ui/kit';
 import { Suggested } from '../ui/Suggested';
@@ -16,7 +16,7 @@ import { ARC, comeback, reason } from '../lib/comeback';
 const SKY = { morning: Coffee, afternoon: Sun, evening: Moon };
 export function Today() {
   const d = useStore((s) => s.data), today = key(), [day, setDay] = useState(today), [edit, setEdit] = useState<Habit | 'new' | null>(null), [plan, setPlan] = useState(false), [week, setWeek] = useState(false), [burst, setBurst] = useState(''), strip = useRef<HTMLDivElement>(null);
-  const due = dueOn(d, day), { total } = dayScore(d, day), e = eaten(d, day), routine = routineFor(weekday(day), d.profile!.trainDays), trained = d.workouts.find((w) => w.date === day);
+  const due = dueOn(d, day), { total } = dayScore(d, day), e = eaten(d, day), routine = sessionFor(d, weekday(day)), trained = d.workouts.find((w) => w.date === day);
   const rough = !!d.easy[day], left = due.filter((h) => !isDone(d, h, day)).length;
   const ease = () => { act.ease(easiest(d)); toast('Today is down to one thing', () => act.ease(null)); };
   const back = useMemo(() => comeback(d), [d]), why = reason(back), inArc = back.days ? ((back.days - 1) % ARC) + 1 : 0;

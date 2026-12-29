@@ -16,7 +16,12 @@ export interface Profile {
   note?: { text: string; date: string };
   /** The last day the weekly plan was looked at. */
   planned?: string;
+  /** Answers behind the body plan. `ask` means a doctor should be asked first, so only gentle sessions are given. */
+  fit?: { goals: FitGoal[]; kit: 'none' | 'bar' | 'gym'; minutes: number; past: 'new' | 'some' | 'regular'; sore: string[]; ask?: boolean };
 }
+export type FitGoal = 'muscle' | 'strength' | 'height' | 'stamina' | 'bend';
+/** What someone could do on one day. Compared only with their own earlier checks. */
+export interface FitCheck { id: string; date: string; pushups: number; squats: number; plank: number; pullups?: number; heightCm?: number }
 export interface Habit {
   id: string; name: string; area: Area; days: number[]; target: number; unit: string;
   remind?: string; when?: When; created: string; archived?: string;
@@ -53,6 +58,7 @@ export interface Data {
   focus: FocusSession[];
   posture: PostureCheck[];
   reviews: Review[];
+  fit: FitCheck[];
   weights: { date: string; kg: number }[];
   messages: Message[];
   blocklist: string[];

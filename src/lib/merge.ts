@@ -6,13 +6,13 @@ import type { Data } from './types';
  * A null value marks something deleted. Coach chat and the colour theme stay on each device.
  */
 export type Log = Record<string, { t: number; v: unknown }>;
-const LISTS = ['habits', 'meals', 'workouts', 'goals', 'focus', 'posture', 'reviews'] as const;
+const LISTS = ['habits', 'meals', 'workouts', 'goals', 'focus', 'posture', 'reviews', 'fit'] as const;
 const KINDS = new Set<string>([...LISTS, 'profile', 'targets', 'checks', 'weights', 'blocklist', 'easy']);
 
 export function flatten(d: Data): Record<string, unknown> {
   const out: Record<string, unknown> = { targets: d.targets };
   if (d.profile) out.profile = d.profile;
-  for (const k of LISTS) for (const x of d[k]) out[`${k}/${x.id}`] = x;
+  for (const k of LISTS) for (const x of d[k] ?? []) out[`${k}/${x.id}`] = x;
   for (const [day, c] of Object.entries(d.checks)) for (const [h, n] of Object.entries(c)) out[`checks/${day}/${h}`] = n;
   for (const [day, ids] of Object.entries(d.easy ?? {})) out[`easy/${day}`] = ids;
   for (const w of d.weights) out[`weights/${w.date}`] = w.kg;
@@ -63,7 +63,7 @@ export function rebuild(log: Log, d: Data): Data {
     else if (got[kind]) got[kind].push(v as { id: string });
   }
   for (const k of LISTS) {
-    const at = new Map((d[k] as { id: string }[]).map((x, i) => [x.id, i]));
+    const at = new Map(((d[k] ?? []) as { id: string }[]).map((x, i) => [x.id, i]));
     got[k].sort((x, y) => (x.date && y.date && x.date !== y.date ? x.date.localeCompare(y.date) : (at.get(x.id) ?? 1e9) - (at.get(y.id) ?? 1e9)));
     (out as unknown as Record<string, unknown>)[k] = got[k];
   }

@@ -48,6 +48,10 @@ Home counts the days you show up, in runs of 30. Anything logged counts. One mis
 
 Once a week Today offers to look at the last two weeks and suggest what to ease, raise, add or remove. With an AI connected it writes the suggestions; without one, simple rules do (`src/lib/week.ts`). Nothing changes until you agree, and past days keep the amounts they had. The AI gets habit names and how often they were done, goal titles, chosen areas, training days, workout and focus totals, suggestions turned down, adult or not, and what fills your days (with work hours and type). The app doesn't add your name, height, weight, food, rough days or note. Gemini is for adults, because of Google's age rule.
 
+## Body plan
+
+Questions about goals, equipment, time and sore spots, plus a short check (push-ups, squats, plank, pull-ups), make a training week (`src/lib/body.ts`). Each move starts from the check and then follows what was really done: more reps first, then a harder version. It all runs on the device. Under 18 it gives at most three strength days a week and lighter, longer sets, takes no body photos, sets no weight goals and says plainly that nothing makes you taller. Anyone who should ask a doctor first gets gentle sessions only.
+
 ## Breathing
 
 Two paced patterns under Coach, and a one-minute version as a way to leave a focus session early.

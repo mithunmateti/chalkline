@@ -19,6 +19,7 @@ export function Coach() {
   const pct = (n: number) => String(Math.round(n * 100));
   const last = (k: Review['kind']) => d.reviews.filter((r) => r.kind === k && !r.gone).at(-1)?.score?.toString();
   const show: Tile[] = [
+    ['body', 'Body plan', 'Muscle, strength, growth', 'body', undefined, () => go('body')],
     ['food', 'Food', 'Log or scan a meal', 'food', meals.kcal ? `${pct(meals.kcal / d.targets.kcal)}%` : undefined, () => go('food')],
     ['posture', 'Posture', 'See how you line up', 'mind', d.posture.at(-1)?.score.toString(), () => go('posture')],
     ['outfit', 'Style check', 'Get tips on clothes', 'looks', last('outfit'), () => go('outfit')],
