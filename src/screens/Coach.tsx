@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Send, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronRight, Send, TrendingDown, TrendingUp } from 'lucide-react';
 import { act, useStore } from '../lib/store';
 import { aiReady, ask, dailyNote } from '../lib/coach';
 import { key, lastDays, pretty } from '../lib/dates';
@@ -12,15 +12,17 @@ import { Art } from '../ui/art';
 type Tile = [string, string, string, string, string | undefined, () => void];
 type Span = 'week' | 'month' | 'all';
 export function Coach() {
-  const d = useStore((s) => s.data), [span, setSpan] = useState<Span>('month');
+  const d = useStore((s) => s.data), [span, setSpan] = useState<Span>('month'), [q, setQ] = useState('');
+  const list = (title: string, items: Tile[]) => <section className="tight"><h2>{title}</h2><ul className="kit">{items.map(([id, name, hint, area, score, open]) => <li key={id}><button className={`c-${area}`} onClick={open}><Art of={id} /><span className="grow"><span className="row"><strong>{name}</strong>{score && <span className="score">{score}</span>}</span><span className="small soft">{hint}</span></span><ChevronRight size={18} className="soft" aria-hidden="true" /></button></li>)}</ul></section>;
   const social = d.habits.filter((h) => !h.archived && h.area === 'people').map((h) => consistency(d, h)).filter((x) => x !== null), meals = eaten(d, key());
   const pct = (n: number) => String(Math.round(n * 100));
   const last = (k: Review['kind']) => d.reviews.filter((r) => r.kind === k && !r.gone).at(-1)?.score?.toString();
-  const tiles: Tile[] = [
-    ...(d.profile!.age >= 18 ? [['physique', 'Muscle map', 'Find what to train next', 'sky', undefined, () => go('physique')] as Tile] : []),
+  const show: Tile[] = [
     ['food', 'Food', 'Log or scan a meal', 'food', meals.kcal ? `${pct(meals.kcal / d.targets.kcal)}%` : undefined, () => go('food')],
     ['posture', 'Posture', 'See how you line up', 'mind', d.posture.at(-1)?.score.toString(), () => go('posture')],
     ['outfit', 'Style check', 'Get tips on clothes', 'looks', last('outfit'), () => go('outfit')],
+    ...(d.profile!.age >= 18 ? [['physique', 'Muscle map', 'Find what to train next', 'sky', undefined, () => go('physique')] as Tile] : []),
+  ], say: Tile[] = [
     ['voice', 'Speaking', 'Practise out loud', 'work', last('voice'), () => go('voice')],
     ['chat', 'Chat', 'Talk it through', 'people', undefined, () => go('chat')],
     ['social', 'Social', 'One small step today', 'green', social.length ? pct(social.reduce((a, x) => a + x, 0) / social.length) : undefined, () => askCoach('Help me be more social')],
@@ -33,8 +35,9 @@ export function Coach() {
   // Today is still in progress, so it stays out of the comparison.
   const past = days.slice(0, -1).map((x) => dayScore(d, x).total), half = Math.floor(past.length / 2), mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length, diff = half ? Math.round(mean(past.slice(-half)) - mean(past.slice(0, half))) : null;
   return <><Head title="Coach" sub={dailyNote(d)} />
-    <div className="split even"><section className="tools" aria-label="Coach tools">{tiles.map(([id, name, hint, area, score, open]) => <button key={id} className={`tool c-${area}`} onClick={open}><span className="row between"><strong>{name}</strong>{score && <span className="score">{score}</span>}</span><span className="small soft">{hint}</span><Art of={id} /></button>)}</section>
-      <section className="tight"><div className="row between"><h2 className="label">How it’s going</h2>{diff !== null && <span className={`trend ${diff < 0 ? 'down' : ''}`}>{diff < 0 ? <TrendingDown size={14} aria-hidden="true" /> : <TrendingUp size={14} aria-hidden="true" />}{diff > 0 && '+'}{diff} pts</span>}</div>
+    <form className="askbar" onSubmit={(e) => { e.preventDefault(); if (q.trim()) askCoach(q.trim()); }}><input aria-label="Ask your coach" maxLength={2000} placeholder="What’s getting in the way?" value={q} onChange={(e) => setQ(e.target.value)} /><button className="btn main" disabled={!q.trim()}>Ask</button></form>
+    <div className="split even"><div className="stack">{list('Show it', show)}{list('Talk about it', say)}</div>
+      <section className="tight"><div className="row between"><h2>How it’s going</h2>{diff !== null && <span className={`trend ${diff < 0 ? 'down' : ''}`}>{diff < 0 ? <TrendingDown size={14} aria-hidden="true" /> : <TrendingUp size={14} aria-hidden="true" />}{diff > 0 && '+'}{diff} pts</span>}</div>
         <Choice seg="box" label="Time span" value={span} options={[['week', 'Week'], ['month', 'Month'], ['all', 'Year']]} onChange={setSpan} />
         <div className="panel"><Line label="Average day score" unit="" points={points} /></div></section></div></>;
 }

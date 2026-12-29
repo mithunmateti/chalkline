@@ -8,7 +8,7 @@ import { Today } from './screens/Today'; import { Train } from './screens/Train'
 import { Intro } from './ui/Intro';
 import { needsGuardian } from './lib/age';
 
-const TABS = [['today', 'Home', House], ['train', 'Workout', Dumbbell], ['focus', 'Focus', FocusIcon], ['coach', 'Coach', MessageCircle], ['friends', 'Crew', Users]] as const;
+const TABS = [['today', 'Today', House], ['coach', 'Coach', MessageCircle], ['train', 'Workout', Dumbbell], ['focus', 'Focus', FocusIcon], ['friends', 'Crew', Users]] as const;
 const REST = [['food', 'Food', Utensils], ['posture', 'Posture', PersonStanding], ['goals', 'Goals', Flag], ['rank', 'Rank', Trophy], ['progress', 'Progress', ChartColumn], ['setup', 'Settings', Cog]] as const;
 const SCREENS: Record<string, () => ReactNode> = { today: Today, train: Train, focus: Focus, coach: Coach, friends: Friends, food: Food, posture: Posture, outfit: Outfit, physique: Physique, voice: Voice, goals: Goals, rank: Rank, progress: Progress, setup: Settings, chat: Chat };
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? <div className="stack" style={{ paddingTop: 32 }}><h1>This page stopped working</h1><p>Your log is safe. Reload to carry on.</p><button className="btn main" style={{ justifySelf: 'start' }} onClick={() => location.reload()}>Reload</button></div> : this.props.children; } }
