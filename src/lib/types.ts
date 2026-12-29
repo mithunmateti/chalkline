@@ -12,6 +12,8 @@ export interface Profile {
   gender?: 'woman' | 'man' | 'nonbinary' | 'other' | ''; pronouns?: string;
   /** The day a parent or guardian agreed. Only asked for under 18. */
   guardian?: string;
+  /** Written on a good day, shown on a bad one. */
+  note?: { text: string; date: string };
 }
 export interface Habit {
   id: string; name: string; area: Area; days: number[]; target: number; unit: string;
@@ -39,6 +41,8 @@ export interface Data {
   targets: Targets;
   habits: Habit[];
   checks: Record<string, Record<string, number>>;
+  /** Rough days, and the habits that still counted on each. */
+  easy: Record<string, string[]>;
   meals: Meal[];
   workouts: Workout[];
   goals: Goal[];

@@ -37,6 +37,13 @@ Chalkline is for people aged 13 and over. Under 18, a parent or guardian agrees 
 
 Home counts the days you show up, in runs of 30. Anything logged counts. One missed day is forgiven, and two in a row start a new run (`src/lib/comeback.ts`).
 
+## Rough days, notes, patterns and cards
+
+- **Rough day:** cuts today to what's already done plus the habit you keep best. The rest is off, so streaks hold. Worth up to 50 XP, twice in any seven days.
+- **Note for a bad day:** written by you, shown when you miss a day or have a rough one. Never sent to an AI or your crew.
+- **What goes together** (Coach): how much of everything else you finish with and without each habit, over 90 days. Needs 7 days of each, and hides gaps that could be chance (`src/lib/patterns.ts`).
+- **Comeback card:** a picture of your day count, drawn on the device.
+
 ## Suggestions
 
 The first setup question asks whether you're a school student, a college student, working, or something else. Workers also say when they work and what the work is like; the app never asks for a job title. The starting plan and the "Suggested for you" list on Home are picked from that and from your chosen areas. It all runs on the device, with no AI. To add a suggestion, edit `src/lib/suggest.ts`.

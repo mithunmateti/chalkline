@@ -18,7 +18,7 @@ export function App() {
   useEffect(() => { const f = () => useNav.setState({ at: location.hash.slice(1) || 'today' }); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => watchReminders(() => useStore.getState().data), []);
   useEffect(() => keepSynced(), []);
-  useEffect(() => { scheduleNative(useStore.getState().data).catch(() => {}); }, [d.habits]);
+  useEffect(() => { scheduleNative(useStore.getState().data).catch(() => {}); }, [d.habits, d.easy]);
   useEffect(() => { if (first.current) { first.current = false; return; } scrollTo(0, 0); main.current?.focus(); }, [at]);
   if (!d.profile) return <><Intro /><Start /><Toaster /></>;
   if (needsGuardian(d.profile)) return <><Intro /><Guardian /><Toaster /></>;

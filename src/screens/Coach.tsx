@@ -8,6 +8,7 @@ import { firstDay } from '../lib/rank';
 import type { CoachAction, Review } from '../lib/types';
 import { Choice, Head, Line, askCoach, go, toast, useNav } from '../ui/kit';
 import { Art } from '../ui/art';
+import { Together } from '../ui/Extras';
 
 type Tile = [string, string, string, string, string | undefined, () => void];
 type Span = 'week' | 'month' | 'all';
@@ -37,9 +38,9 @@ export function Coach() {
   return <><Head title="Coach" sub={dailyNote(d)} />
     <form className="askbar" onSubmit={(e) => { e.preventDefault(); if (q.trim()) askCoach(q.trim()); }}><input aria-label="Ask your coach" maxLength={2000} placeholder="What’s getting in the way?" value={q} onChange={(e) => setQ(e.target.value)} /><button className="btn main" disabled={!q.trim()}>Ask</button></form>
     <div className="split even"><div className="stack">{list('Show it', show)}{list('Talk about it', say)}</div>
-      <section className="tight"><div className="row between"><h2>How it’s going</h2>{diff !== null && <span className={`trend ${diff < 0 ? 'down' : ''}`}>{diff < 0 ? <TrendingDown size={14} aria-hidden="true" /> : <TrendingUp size={14} aria-hidden="true" />}{diff > 0 && '+'}{diff} pts</span>}</div>
+      <div className="stack"><section className="tight"><div className="row between"><h2>How it’s going</h2>{diff !== null && <span className={`trend ${diff < 0 ? 'down' : ''}`}>{diff < 0 ? <TrendingDown size={14} aria-hidden="true" /> : <TrendingUp size={14} aria-hidden="true" />}{diff > 0 && '+'}{diff} pts</span>}</div>
         <Choice seg="box" label="Time span" value={span} options={[['week', 'Week'], ['month', 'Month'], ['all', 'Year']]} onChange={setSpan} />
-        <div className="panel"><Line label="Average day score" unit="" points={points} /></div></section></div></>;
+        <div className="panel"><Line label="Average day score" unit="" points={points} /></div></section><Together /></div></div></>;
 }
 
 const STARTERS = ['How am I doing?', 'What should I eat next?', 'What’s my workout today?', 'I keep scrolling my phone', 'Help me be more social'];

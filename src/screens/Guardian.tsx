@@ -14,7 +14,7 @@ export function GuardianTerms({ name, ok, setOk }: { name: string; ok: boolean; 
 export function Guardian() {
   const p = useStore((s) => s.data.profile!), [ok, setOk] = useState(false), [fix, setFix] = useState(false), [age, setAge] = useState('');
   const save = (x: Partial<typeof p>) => act.profile({ ...p, ...x });
-  return <main className="start"><form className="stack" onSubmit={(e) => { e.preventDefault(); save({ guardian: key() }); }}><GuardianTerms name={p.name} ok={ok} setOk={setOk} /><p className="small soft">Everything already logged is safe and will be here afterwards.</p>
+  return <main className="start"><form className="stack" onSubmit={(e) => { e.preventDefault(); act.set((d) => ({ profile: { ...d.profile!, guardian: key() } })); }}><GuardianTerms name={p.name} ok={ok} setOk={setOk} /><p className="small soft">Everything already logged is safe and will be here afterwards.</p>
     <div className="row wrap"><button className="btn main" disabled={!ok}>Give permission</button>{!fix && <button type="button" className="btn quiet" onClick={() => setFix(true)}>{p.age} is the wrong age</button>}</div></form>
     {fix && <form className="row wrap" style={{ marginTop: 24, alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); save({ age: Number(age) }); setFix(false); }}><Field label="Correct age"><input required type="number" inputMode="numeric" min={MIN_AGE} max={100} value={age} onChange={(e) => setAge(e.target.value)} /></Field><button className="btn">Save age</button></form>}</main>;
 }

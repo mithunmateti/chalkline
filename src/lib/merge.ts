@@ -7,13 +7,14 @@ import type { Data } from './types';
  */
 export type Log = Record<string, { t: number; v: unknown }>;
 const LISTS = ['habits', 'meals', 'workouts', 'goals', 'focus', 'posture', 'reviews'] as const;
-const KINDS = new Set<string>([...LISTS, 'profile', 'targets', 'checks', 'weights', 'blocklist']);
+const KINDS = new Set<string>([...LISTS, 'profile', 'targets', 'checks', 'weights', 'blocklist', 'easy']);
 
 export function flatten(d: Data): Record<string, unknown> {
   const out: Record<string, unknown> = { targets: d.targets };
   if (d.profile) out.profile = d.profile;
   for (const k of LISTS) for (const x of d[k]) out[`${k}/${x.id}`] = x;
   for (const [day, c] of Object.entries(d.checks)) for (const [h, n] of Object.entries(c)) out[`checks/${day}/${h}`] = n;
+  for (const [day, ids] of Object.entries(d.easy ?? {})) out[`easy/${day}`] = ids;
   for (const w of d.weights) out[`weights/${w.date}`] = w.kg;
   for (const b of d.blocklist) out[`blocklist/${b}`] = true;
   return out;
@@ -48,7 +49,7 @@ export const equal = (a: Log, b: Log) => { const ks = Object.keys(a); return ks.
 
 /** Rebuilds the app's data from the records, keeping the order things already had on this device. */
 export function rebuild(log: Log, d: Data): Data {
-  const live = Object.entries(log).filter(([, r]) => r.v !== null), out: Data = { ...d, checks: {}, weights: [], blocklist: [] };
+  const live = Object.entries(log).filter(([, r]) => r.v !== null), out: Data = { ...d, checks: {}, easy: {}, weights: [], blocklist: [] };
   const got: Record<string, { id: string; date?: string }[]> = Object.fromEntries(LISTS.map((k) => [k, []]));
   out.profile = null;
   for (const [k, { v }] of live) {
@@ -56,6 +57,7 @@ export function rebuild(log: Log, d: Data): Data {
     if (kind === 'profile') out.profile = v as Data['profile'];
     else if (kind === 'targets') out.targets = v as Data['targets'];
     else if (kind === 'checks') { const h = rest.slice(a.length + 1); (out.checks[a] ??= {})[h] = v as number; }
+    else if (kind === 'easy') out.easy[rest] = v as string[];
     else if (kind === 'weights') out.weights.push({ date: rest, kg: v as number });
     else if (kind === 'blocklist') out.blocklist.push(rest);
     else if (got[kind]) got[kind].push(v as { id: string });
@@ -74,5 +76,5 @@ export function rebuild(log: Log, d: Data): Data {
 export function alignHabits(d: Data, remote: Log): Data {
   const theirs = new Map(Object.entries(remote).filter(([k, r]) => k.startsWith('habits/') && r.v).map(([, r]) => r.v as Data['habits'][number]).filter((h) => !h.archived).map((h) => [h.name.trim().toLowerCase(), h]));
   const ids = new Map(d.habits.filter((h) => !h.archived && theirs.has(h.name.trim().toLowerCase())).map((h) => [h.id, theirs.get(h.name.trim().toLowerCase())!]));
-  return { ...d, habits: d.habits.map((h) => { const t = ids.get(h.id); return t ? { ...t, created: h.created < t.created ? h.created : t.created } : h; }), checks: Object.fromEntries(Object.entries(d.checks).map(([day, c]) => [day, Object.fromEntries(Object.entries(c).map(([h, n]) => [ids.get(h)?.id ?? h, n]))])) };
+  return { ...d, habits: d.habits.map((h) => { const t = ids.get(h.id); return t ? { ...t, created: h.created < t.created ? h.created : t.created } : h; }), checks: Object.fromEntries(Object.entries(d.checks).map(([day, c]) => [day, Object.fromEntries(Object.entries(c).map(([h, n]) => [ids.get(h)?.id ?? h, n]))])), easy: Object.fromEntries(Object.entries(d.easy ?? {}).map(([day, k]) => [day, k.map((h) => ids.get(h)?.id ?? h)])) };
 }

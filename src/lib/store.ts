@@ -5,7 +5,7 @@ import { key, uid } from './dates';
 import { type Seed, targetsFor, toHabit } from './plan';
 
 export const emptyData = (): Data => ({
-  profile: null, targets: { kcal: 2200, p: 120, c: 270, f: 68 }, habits: [], checks: {}, meals: [], workouts: [], goals: [], focus: [], posture: [], reviews: [], weights: [], messages: [],
+  profile: null, targets: { kcal: 2200, p: 120, c: 270, f: 68 }, habits: [], checks: {}, easy: {}, meals: [], workouts: [], goals: [], focus: [], posture: [], reviews: [], weights: [], messages: [],
   blocklist: ['Instagram', 'TikTok', 'YouTube'], theme: 'auto',
 });
 interface Store {
@@ -35,8 +35,9 @@ export const act = {
   profile: (p: Profile) => change((d) => ({ profile: p, targets: targetsFor(p), weights: p.weightKg === d.profile?.weightKg ? d.weights : weigh(d, p.weightKg) })),
   weigh: (kg: number) => change((d) => ({ weights: weigh(d, kg), profile: d.profile && { ...d.profile, weightKg: kg } })),
   check: (h: Habit, value: number, day = key()) => change((d) => ({ checks: { ...d.checks, [day]: { ...d.checks[day], [h.id]: Math.max(0, value) } } })),
-  addHabit: (s: Seed) => change((d) => ({ habits: [...d.habits, toHabit(s)] })),
-  saveHabit: (h: Habit) => change((d) => ({ habits: d.habits.some((x) => x.id === h.id) ? d.habits.map((x) => (x.id === h.id ? h : x)) : [...d.habits, h] })),
+  addHabit: (s: Seed) => change((d) => { const h = toHabit(s); return { habits: [...d.habits, h], ...alsoToday(d, h.id) }; }),
+  ease: (ids: string[] | null, day = key()) => change((d) => { const { [day]: _, ...rest } = d.easy; return { easy: ids ? { ...rest, [day]: ids } : rest }; }),
+  saveHabit: (h: Habit) => change((d) => ({ habits: d.habits.some((x) => x.id === h.id) ? d.habits.map((x) => (x.id === h.id ? h : x)) : [...d.habits, h], ...(d.habits.some((x) => x.id === h.id) ? {} : alsoToday(d, h.id)) })),
   archiveHabit: (id: string) => change((d) => ({ habits: d.habits.map((h) => (h.id === id ? { ...h, archived: key() } : h)) })),
   add: <K extends ListKey>(k: K, item: Omit<Data[K][number], 'id'>) => change((d) => ({ [k]: [...d[k], { ...item, id: uid() }] }) as Partial<Data>),
   update: <K extends ListKey>(k: K, id: string, patch: Partial<Data[K][number]>) => change((d) => ({ [k]: (d[k] as { id: string }[]).map((x) => (x.id === id ? { ...x, ...patch } : x)) }) as Partial<Data>),
@@ -45,6 +46,8 @@ export const act = {
   hideReview: (r: Review) => act.update('reviews', r.id, { gone: true, parts: [], score: undefined, tip: undefined }),
   set: change,
 };
+/** Something added on a rough day was added on purpose, so it shows up. */
+const alsoToday = (d: Data, id: string): Partial<Data> => (d.easy[key()] ? { easy: { ...d.easy, [key()]: [...d.easy[key()], id] } } : {});
 const weigh = (d: Data, kg: number) => [...d.weights.filter((w) => w.date !== key()), { date: key(), kg }];
 
 /** Checks the shape of an imported or synced file before it can replace anything. */
