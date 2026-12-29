@@ -6,8 +6,10 @@ const planned = (h: Habit, day: string) =>
 /** On a rough day only the habits that were kept are due, so the rest neither count nor break a streak. */
 export const isDue = (d: Data, h: Habit, day: string) => planned(h, day) && (!d.easy[day] || d.easy[day].includes(h.id));
 export const dueOn = (d: Data, day: string) => d.habits.filter((h) => isDue(d, h, day));
+/** The amount that was asked for on that day, so changing a habit never rewrites the past. */
+export const targetOn = (h: Habit, day: string) => h.was?.find((w) => day < w.until)?.target ?? h.target;
 export const amount = (d: Data, h: Habit, day: string) => d.checks[day]?.[h.id] ?? 0;
-export const isDone = (d: Data, h: Habit, day: string) => amount(d, h, day) >= h.target;
+export const isDone = (d: Data, h: Habit, day: string) => amount(d, h, day) >= targetOn(h, day);
 
 /** Consecutive scheduled days completed. Today only counts once done, and never breaks the streak early. */
 export function streak(d: Data, h: Habit, today = key()): number {
@@ -37,7 +39,7 @@ export function dayScore(d: Data, day = key()): { total: number; parts: Part[] }
   const trained = d.workouts.some((w) => w.date === day);
   const trainOf = trainDay || trained ? 20 : 0;
   const habitOf = due.length ? 80 - trainOf : 0;
-  const ratio = due.length ? due.reduce((s, h) => s + Math.min(1, amount(d, h, day) / h.target), 0) / due.length : 0;
+  const ratio = due.length ? due.reduce((s, h) => s + Math.min(1, amount(d, h, day) / targetOn(h, day)), 0) / due.length : 0;
   const slots = new Set(d.meals.filter((m) => m.date === day).map((m) => m.slot)).size;
   const parts: Part[] = [
     ...(habitOf ? [{ label: 'Habits', earned: Math.round(ratio * habitOf), of: habitOf }] : []),
@@ -45,7 +47,7 @@ export function dayScore(d: Data, day = key()): { total: number; parts: Part[] }
     ...(trainOf ? [{ label: 'Training', earned: trained ? 20 : 0, of: 20 }] : []),
   ];
   const of = parts.reduce((s, p) => s + p.of, 0), kept = d.easy[day] && dueOn(d, day);
-  if (kept?.length) { const half = Math.round((kept.reduce((s, h) => s + Math.min(1, amount(d, h, day) / h.target), 0) / kept.length) * ROUGH_MAX); if (half >= Math.round((parts.reduce((s, p) => s + p.earned, 0) / of) * 100)) return { total: half, parts: [{ label: 'Rough day', earned: half, of: ROUGH_MAX }] }; }
+  if (kept?.length) { const half = Math.round((kept.reduce((s, h) => s + Math.min(1, amount(d, h, day) / targetOn(h, day)), 0) / kept.length) * ROUGH_MAX); if (half >= Math.round((parts.reduce((s, p) => s + p.earned, 0) / of) * 100)) return { total: half, parts: [{ label: 'Rough day', earned: half, of: ROUGH_MAX }] }; }
   return { total: Math.round((parts.reduce((s, p) => s + p.earned, 0) / of) * 100), parts };
 }
 

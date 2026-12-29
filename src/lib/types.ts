@@ -14,10 +14,14 @@ export interface Profile {
   guardian?: string;
   /** Written on a good day, shown on a bad one. */
   note?: { text: string; date: string };
+  /** The last day the weekly plan was looked at. */
+  planned?: string;
 }
 export interface Habit {
   id: string; name: string; area: Area; days: number[]; target: number; unit: string;
   remind?: string; when?: When; created: string; archived?: string;
+  /** Earlier amounts, oldest first. Each one held on the days before `until`. */
+  was?: { until: string; target: number }[];
 }
 export interface Meal { id: string; date: string; slot: Slot; name: string; kcal: number; p: number; c: number; f: number }
 export interface SetRow { reps: number; kg: number; done: boolean }

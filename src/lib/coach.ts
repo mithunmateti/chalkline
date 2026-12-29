@@ -1,6 +1,6 @@
 import type { AiSettings, CoachAction, Data, Meal, Review, ReviewPart } from './types';
 import { key, lastDays, weekday } from './dates';
-import { amount, consistency, dayScore, dueOn, eaten, isDone, streak } from './score';
+import { amount, consistency, dayScore, dueOn, eaten, isDone, streak, targetOn } from './score';
 import { FOODS, macros } from './foods';
 import { SOCIAL_STEPS } from './plan';
 import { routineFor } from './workouts';
@@ -61,7 +61,7 @@ export function deviceCoach(d: Data, q: string, today = key()): Reply {
   }
   const { total } = dayScore(d, today), ws = weak(d), low = ws[0], top = ws.at(-1);
   const left = dueOn(d, today).filter((h) => !isDone(d, h, today));
-  return { text: [`Today you’re at ${total} of 100.`, left.length ? `Still open: ${left.map((h) => h.name + (h.target > 1 ? ` (${amount(d, h, today)}/${h.target})` : '')).join(', ')}.` : 'Every habit is done.', top && ws.length > 1 && top.c > low.c ? `Over two weeks your steadiest is “${top.h.name}” at ${Math.round(top.c * 100)}%, and “${low.h.name}” is lowest at ${Math.round(low.c * 100)}%.` : '', 'You can ask me about food, training, focus, posture, sleep or confidence.'].filter(Boolean).join(' ') };
+  return { text: [`Today you’re at ${total} of 100.`, left.length ? `Still open: ${left.map((h) => h.name + (targetOn(h, today) > 1 ? ` (${amount(d, h, today)}/${targetOn(h, today)})` : '')).join(', ')}.` : 'Every habit is done.', top && ws.length > 1 && top.c > low.c ? `Over two weeks your steadiest is “${top.h.name}” at ${Math.round(top.c * 100)}%, and “${low.h.name}” is lowest at ${Math.round(low.c * 100)}%.` : '', 'You can ask me about food, training, focus, posture, sleep or confidence.'].filter(Boolean).join(' ') };
 }
 
 export function context(d: Data, today = key()) {
@@ -70,7 +70,7 @@ export function context(d: Data, today = key()) {
     `Date ${today}. Day score ${dayScore(d, today).total}/100.`,
     p && `Age ${p.age}, ${p.heightCm} cm, ${p.weightKg} kg, aim: ${p.aim}, focus: ${p.focus.join(', ')}.`,
     p?.pronouns?.trim() && `Pronouns: ${p.pronouns.trim()}.`,
-    `Habits today: ${dueOn(d, today).map((h) => `${h.name} ${amount(d, h, today)}/${h.target}, streak ${streak(d, h, today)}`).join('; ') || 'none'}.`,
+    `Habits today: ${dueOn(d, today).map((h) => `${h.name} ${amount(d, h, today)}/${targetOn(h, today)}, streak ${streak(d, h, today)}`).join('; ') || 'none'}.`,
     `Eaten ${e.kcal}/${d.targets.kcal} kcal, protein ${Math.round(e.p)}/${d.targets.p} g.`,
     `Workouts in last 7 days: ${d.workouts.filter((w) => lastDays(7, today).includes(w.date)).map((w) => w.name).join(', ') || 'none'}.`,
     `Open goals: ${d.goals.filter((g) => !g.doneOn).map((g) => `${g.title} ${g.current}/${g.target} ${g.unit} by ${g.due}`).join('; ') || 'none'}.`,
@@ -80,7 +80,7 @@ export function context(d: Data, today = key()) {
 const SYSTEM = `You are the coach inside a habit and fitness app. Be direct, warm and brief: at most 120 words, plain text, no markdown headings. Base advice on the log below and never invent data. Do not rate anyone's looks. Do not diagnose. Never recommend a calorie deficit to anyone under 18 or an extreme diet to anyone. If someone mentions self-harm or disordered eating, point them kindly to a person or helpline.`;
 
 type Part = { text: string } | { image: string; mime: string };
-async function callModel(ai: AiSettings, system: string, turns: { role: 'user' | 'model'; parts: Part[] }[]): Promise<string> {
+export async function callModel(ai: AiSettings, system: string, turns: { role: 'user' | 'model'; parts: Part[] }[]): Promise<string> {
   const gemini = ai.provider === 'gemini';
   const url = gemini ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ai.model)}:generateContent` : `${ai.base.replace(/\/+$/, '')}/chat/completions`;
   const body = gemini
@@ -99,6 +99,8 @@ async function callModel(ai: AiSettings, system: string, turns: { role: 'user' |
   if (!text.trim()) throw new Error('The AI service sent back an empty answer. Try rephrasing.');
   return text.trim();
 }
+/** One tiny request, to see that the key and model work. */
+export const checkAi = (ai: AiSettings) => callModel(ai, 'Answer with one word.', [{ role: 'user', parts: [{ text: 'Say OK.' }] }]);
 export const aiReady = (ai: AiSettings) => (ai.provider === 'gemini' && !!ai.key) || (ai.provider === 'compatible' && !!ai.base && !!ai.model);
 
 export async function ask(d: Data, ai: AiSettings, q: string): Promise<Reply> {

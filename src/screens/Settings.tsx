@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { emptyData, act, useStore, validData } from '../lib/store';
 import { targetsFor } from '../lib/plan';
 import { key, pretty } from '../lib/dates';
+import { checkAi } from '../lib/coach';
 import { turnOff } from '../lib/sync';
 import { SyncPanel } from '../ui/SyncPanel';
 import { allowReminders, canInstall, install, installed, native } from '../lib/platform';
@@ -19,6 +20,9 @@ function Install() {
 }
 export function Settings() {
   const { data: d, ai, setAi, setServer, replace } = useStore(), [p, setP] = useState<Profile>(d.profile!), [t, setT] = useState(d.targets), [err, setErr] = useState(''), [wipe, setWipe] = useState(false), file = useRef<HTMLInputElement>(null);
+  const [checking, setChecking] = useState(false), [keyMsg, setKeyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => setKeyMsg(null), [ai.key, ai.model, ai.provider]);
+  const check = async () => { setChecking(true); setKeyMsg(null); try { await checkAi(ai); setKeyMsg({ ok: true, text: 'Your key works.' }); } catch (e) { setKeyMsg({ ok: false, text: (e as Error).message }); } setChecking(false); };
   const exportFile = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = `chalkline-${key()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('Backup saved'); };
   const importFile = async (f?: File) => { if (!f) return; try { const j = JSON.parse(await f.text()); if (!validData(j)) throw 0; const old = d; replace(j); toast('Backup restored', () => replace(old)); go('today'); } catch { setErr('That file isn’t a Chalkline backup. Nothing was changed.'); } };
   const pick = (provider: AiSettings['provider']) => setAi({ provider, model: provider === 'gemini' ? 'gemini-flash-latest' : provider === 'compatible' ? 'llama3.2' : ai.model, base: provider === 'compatible' ? ai.base || 'http://localhost:11434/v1' : ai.base, key: '' });
@@ -29,7 +33,7 @@ export function Settings() {
     <Install />
     <section className="tight"><h2>Coach and photo scan</h2><Choice label="Where answers come from" value={ai.provider} options={[['device', 'This device'], ['gemini', 'Google Gemini'], ['compatible', 'Ollama or other']]} onChange={pick} />
       {ai.provider === 'device' && <p className="small soft">Rule-based, private and offline. It can’t read food photos.</p>}
-      {ai.provider === 'gemini' && <><p className="small soft">Create a free key at aistudio.google.com. On the free plan, Google may use what you send to improve its products. That includes your questions, log summary and meal photos.</p>{d.profile!.age < 18 && <p className="note small">Google’s terms ask for users to be 18 or over. Go through them with your parent or guardian before adding a key.</p>}<Field label="API key"><input type="password" autoComplete="off" value={ai.key} onChange={(e) => setAi({ key: e.target.value.trim() })} /></Field><Field label="Model"><input value={ai.model} onChange={(e) => setAi({ model: e.target.value.trim() })} /></Field></>}
+      {ai.provider === 'gemini' && <><p className="small soft">Gemini can write your weekly plan, chat, and read meal and outfit photos. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Get a free key from Google</a>, then paste it here. It’s kept on this device only. On the free plan, Google may use what you send to improve its products.</p>{d.profile!.age < 18 && <p className="note small">Google’s terms ask for users to be 18 or over. Go through them with your parent or guardian before adding a key.</p>}<Field label="API key"><input type="password" autoComplete="off" value={ai.key} onChange={(e) => setAi({ key: e.target.value.trim() })} /></Field><Field label="Model"><input value={ai.model} onChange={(e) => setAi({ model: e.target.value.trim() })} /></Field><button className="btn" style={{ justifySelf: 'start' }} disabled={!ai.key || checking} onClick={check}>{checking ? 'Checking…' : 'Check key'}</button>{keyMsg && <p className={`note ${keyMsg.ok ? '' : 'err'}`} role="status">{keyMsg.text}</p>}</>}
       {ai.provider === 'compatible' && <><p className="small soft">Works with any OpenAI-style address. Ollama runs free on your own laptop. Photo scan needs a model that can see images.</p><Field label="Address"><input type="url" value={ai.base} onChange={(e) => setAi({ base: e.target.value.trim() })} /></Field><Field label="Model"><input value={ai.model} onChange={(e) => setAi({ model: e.target.value.trim() })} /></Field><Field label="Key, if it needs one"><input type="password" autoComplete="off" value={ai.key} onChange={(e) => setAi({ key: e.target.value.trim() })} /></Field></>}</section>
     <SyncPanel />
     {d.profile!.guardian && d.profile!.age < 18 && <section className="tight"><h2>Guardian permission</h2><p className="small soft">Given on {pretty(d.profile!.guardian, { day: 'numeric', month: 'long', year: 'numeric' })}. Withdrawing it closes the app until an adult agrees again. Nothing is deleted.</p><button className="btn" style={{ justifySelf: 'start' }} onClick={() => act.set((x) => ({ profile: { ...x.profile!, guardian: undefined } }))}>Withdraw permission</button></section>}

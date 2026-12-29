@@ -27,6 +27,7 @@ export function Coach() {
     ['voice', 'Speaking', 'Practise out loud', 'work', last('voice'), () => go('voice')],
     ['chat', 'Chat', 'Talk it through', 'people', undefined, () => go('chat')],
     ['social', 'Social', 'One small step today', 'green', social.length ? pct(social.reduce((a, x) => a + x, 0) / social.length) : undefined, () => askCoach('Help me be more social')],
+    ['breathe', 'Breathe', 'Slow down for a minute', 'sky', undefined, () => go('breathe')],
     ['sleep', 'Sleep', 'Wind down properly', 'work', undefined, () => askCoach('How do I sleep better?')],
     ...(d.profile!.age < 18 ? [['goals', 'Goals', 'A number and a date', 'body', undefined, () => go('goals')] as Tile] : []),
   ];

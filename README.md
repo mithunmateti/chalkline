@@ -44,15 +44,23 @@ Home counts the days you show up, in runs of 30. Anything logged counts. One mis
 - **What goes together** (Coach): how much of everything else you finish with and without each habit, over 90 days. Needs 7 days of each, and hides gaps that could be chance (`src/lib/patterns.ts`).
 - **Comeback card:** a picture of your day count, drawn on the device.
 
+## Weekly plan
+
+Once a week Today offers to look at the last two weeks and suggest what to ease, raise, add or remove. With an AI connected it writes the suggestions; without one, simple rules do (`src/lib/week.ts`). Nothing changes until you agree, and past days keep the amounts they had. The AI gets habit names and how often they were done, goal titles, workout and focus totals, adult or not, and what fills your days. It never gets your name, body details, food or note. Gemini is for adults, because of Google's age rule.
+
+## Breathing
+
+Two paced patterns under Coach, and a one-minute version as a way to leave a focus session early.
+
 ## Suggestions
 
 The first setup question asks whether you're a school student, a college student, working, or something else. Workers also say when they work and what the work is like; the app never asks for a job title. The starting plan and the "Suggested for you" list on Home are picked from that and from your chosen areas. It all runs on the device, with no AI. To add a suggestion, edit `src/lib/suggest.ts`.
 
 ## Free AI (optional)
 
-The coach works offline using rules and your own log. For open-ended chat and food photos, open Settings and choose:
+The coach works offline using rules and your own log. For a written weekly plan, open-ended chat and photos, open Settings and choose:
 
-- **Google Gemini:** a free key from aistudio.google.com. Free-plan data may be used by Google.
+- **Google Gemini:** a free key from aistudio.google.com. Free-plan data may be used by Google. The key stays on your device. Never put one in this repository: the site is public.
 - **Ollama:** runs on your own laptop, fully private. Start it with `OLLAMA_ORIGINS=*` so the app may connect.
 
 ## Sync phone and laptop
