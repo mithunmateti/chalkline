@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
 import './style.css';
 import { App } from './App';
 // Asks the browser not to clear the log when space runs low.

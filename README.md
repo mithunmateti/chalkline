@@ -2,7 +2,7 @@
 
 Habits, training, food, focus and posture in one app, for phone and laptop. Free, no account, and your log stays on your device.
 
-It covers the same jobs as a popular self-improvement app, with its own name, design, words and code. Research notes and the honest feature comparison are in `replica/`.
+It covers the same jobs as a popular self-improvement app, with its own name, design, words and code.
 
 ## Use it
 
@@ -70,4 +70,4 @@ One person runs `npm run server` (needs Node 22.13 or newer). Everyone enters th
 
 ## Third-party files
 
-`public/pose` holds Google's MediaPipe pose model and runtime, unmodified, under the Apache License 2.0 (https://github.com/google-ai-edge/mediapipe). The Inter font (SIL Open Font License) and other libraries are installed from npm under their own licenses.
+`public/pose` holds Google's MediaPipe pose model and runtime, unmodified, under the Apache License 2.0 (https://github.com/google-ai-edge/mediapipe). The Bricolage Grotesque font (SIL Open Font License) and other libraries are installed from npm under their own licenses.

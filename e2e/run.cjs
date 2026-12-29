@@ -1,6 +1,6 @@
 // End-to-end run against the built app. Usage: npm run build && node e2e/run.cjs [folder with side.jpg]
 const { chromium } = require('playwright'), http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert');
-const DIST = path.join(__dirname, '..', 'dist'), SHOTS = path.join(__dirname, '..', 'replica', 'clone-screens'), PHOTO = process.argv[2];
+const DIST = path.join(__dirname, '..', 'dist'), SHOTS = path.join(__dirname, '..', 'shots'), PHOTO = process.argv[2];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const web = http.createServer((q, r) => { const f = path.join(DIST, q.url.split('?')[0] === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(DIST) || !fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 (async () => {

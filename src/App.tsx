@@ -5,6 +5,7 @@ import { scheduleNative, watchReminders } from './lib/platform';
 import { keepSynced } from './lib/sync';
 import { PARENT, Toaster, go, useNav } from './ui/kit';
 import { Today } from './screens/Today'; import { Train } from './screens/Train'; import { Food } from './screens/Food'; import { Chat, Coach } from './screens/Coach'; import { Posture } from './screens/Posture'; import { Focus } from './screens/Focus'; import { Goals } from './screens/Goals'; import { Friends } from './screens/Friends'; import { Progress } from './screens/Progress'; import { Rank } from './screens/Rank'; import { Outfit, Physique } from './screens/PhotoTool'; import { Voice } from './screens/Voice'; import { Settings } from './screens/Settings'; import { Start } from './screens/Start'; import { Guardian } from './screens/Guardian';
+import { Badge } from './ui/art';
 import { Intro } from './ui/Intro';
 import { needsGuardian } from './lib/age';
 
@@ -23,7 +24,7 @@ export function App() {
   if (needsGuardian(d.profile)) return <><Intro /><Guardian /><Toaster /></>;
   const here = SCREENS[at] ? at : 'today', Screen = SCREENS[here], tab = PARENT[here] ?? here;
   const item = ([id, l, I]: (typeof TABS)[number] | (typeof REST)[number], on: string) => <button key={id} aria-current={id === on ? 'page' : undefined} onClick={() => go(id)}><I size={21} strokeWidth={1.8} aria-hidden="true" />{l}</button>;
-  return <div className="app"><Intro /><nav className="nav" aria-label="Main"><div className="brand"><svg width="16" height="28" viewBox="0 0 18 30" aria-hidden="true"><path d="M8 0h2v10H8z" fill="currentColor" /><path d="M1 10h16l-3 8-5 12-5-12z" fill="var(--green)" /></svg>Chalkline</div>{TABS.map((t) => item(t, ['chat', 'outfit', 'physique', 'voice'].includes(here) ? 'coach' : here))}<hr />{REST.map((t) => item(t, here))}</nav>
+  return <div className="app"><Intro /><nav className="nav" aria-label="Main"><div className="brand"><Badge level={7} size={34} />Chalkline</div>{TABS.map((t) => item(t, ['chat', 'outfit', 'physique', 'voice'].includes(here) ? 'coach' : here))}<hr />{REST.map((t) => item(t, here))}</nav>
     <main ref={main} tabIndex={-1}><Guard key={here}><Screen /></Guard></main>
     <nav className="bottom" aria-label="Main">{TABS.map((t) => item(t, tab))}</nav><Toaster /></div>;
 }
