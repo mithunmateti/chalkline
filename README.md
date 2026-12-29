@@ -60,7 +60,7 @@ The first setup question asks whether you're a school student, a college student
 
 The coach works offline using rules and your own log. For a written weekly plan, open-ended chat and photos, open Settings and choose:
 
-- **Google Gemini:** a free key from aistudio.google.com. Free-plan data may be used by Google. The key stays on your device. Never put one in this repository: the site is public.
+- **Coach** (Google Gemini): a free key from aistudio.google.com. Free-plan data may be used by Google. The key stays on your device. Never put one in this repository: the site is public.
 - **Ollama:** runs on your own laptop, fully private. Start it with `OLLAMA_ORIGINS=*` so the app may connect.
 
 ## Sync phone and laptop

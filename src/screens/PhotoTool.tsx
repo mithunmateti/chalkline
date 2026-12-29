@@ -30,7 +30,7 @@ function PhotoTool({ kind }: { kind: 'outfit' | 'physique' }) {
   const head = <Head title={t.title} sub={t.sub} />, wall = (text: string, label: string, to: string) => <>{head}<div className="narrow panel stack"><p>{text}</p><button className="btn main" onClick={() => go(to)}>{label}</button></div></>;
   if (kind === 'physique' && age < 18) return wall('This one is for adults. While you’re growing, bodies change on their own schedule, and a photo can’t tell you much. A steady training plan can.', 'See workouts', 'train');
   if (google && age < 18) return wall('Google’s AI is for people over 18, so your photo can’t be sent there. An AI running on your own laptop works instead.', 'Open Settings', 'setup');
-  if (!aiReady(ai)) return wall('Reading photos needs an AI. You can connect Google Gemini with a free key, or one that runs on your own laptop.', 'Set it up', 'setup');
+  if (!aiReady(ai)) return wall('Reading photos needs an AI. You can connect Coach with a free key from Google, or one that runs on your own laptop.', 'Set it up', 'setup');
   return <>{head}<div className="split"><section className="tight">
     <div className="photo"><div ref={box} hidden={!photo} />{!photo && <p style={{ padding: 24, textAlign: 'center' }} role="status">{busy || t.how}</p>}</div>
     {photo && !res && <>{kind === 'outfit' && <Field label="What’s it for? (optional)"><input maxLength={80} placeholder="A friend’s birthday" value={occasion} onChange={(e) => setOccasion(e.target.value)} /></Field>}
