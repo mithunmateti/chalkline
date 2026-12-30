@@ -45,7 +45,7 @@ export function Focus() {
 }
 function Earn({ now, children }: { now: number; children: ReactNode }) {
   const d = useStore((s) => s.data), moves = movesFor(d), [pick, setMove] = useState<Move>('Push-ups'), move = moves.includes(pick) ? pick : moves[0], [going, setGoing] = useState(false), [asked, setAsked] = useState(false), canAsk = !asked && 'Notification' in window && Notification.permission === 'default';
-  const n = amountOf(d, move), next = nextEarn(d), until = openUntil(d, now), left = Math.ceil((until - now) / 1000), today = earnedOn(d);
+  const n = amountOf(d, move), next = nextEarn(d), until = openUntil(d, now), left = Math.max(0, Math.ceil((until - Math.max(now, Date.now())) / 1000)), today = earnedOn(d);
   const done = () => { const at = Date.now(), min = nextEarn(d); lockScreen(false); setGoing(false); act.add('earned', { date: key(), minutes: min, how: move, until: Math.max(at, openUntil(d, at)) + min * 60000 }); toast(`${min} minutes earned`); };
   return <><div className="measure"><p>{until ? <><strong role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</strong> left</> : <><strong>{next}</strong> minutes to earn</>}</p><p className="small">{until ? 'Close your apps when it reaches zero. Your phone may delay the alert while you’re in another app.' : `${today} earned today${d.limit ? `, out of ${d.limit}` : ''}`}</p></div>
     {next > 0 ? <><Choice<Move> label="Pay with" value={move} options={moves.map((m) => [m, m])} onChange={setMove} /><button className="btn main" onClick={() => { lockScreen(true); setGoing(true); }}>{upper(sayMove(move, n))} for {next} min</button></> : <p className="note">That’s all of today’s screen time. More tomorrow.</p>}
