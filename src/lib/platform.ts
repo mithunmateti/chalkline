@@ -3,6 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import type { Data } from './types';
 import { dueOn, isDone } from './score';
 import { key } from './dates';
+import { blockNow } from './screen';
 
 interface DesktopBridge { lock(on: boolean): Promise<void> }
 declare global { interface Window { desktop?: DesktopBridge } }
@@ -44,6 +45,11 @@ export async function scheduleNative(d: Data) {
   }));
   if (list.length) await LocalNotifications.schedule({ notifications: list });
 }
+/** Android browsers only show notifications through the service worker, others allow both ways. */
+export async function notify(title: string, body: string) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try { const r = await navigator.serviceWorker?.getRegistration(); if (r?.active) await r.showNotification(title, { body, icon: './icon-192.png' }); else new Notification(title, { body }); } catch { /* The app still shows it on screen. */ }
+}
 /** Laptop and browser reminders fire while the app is open. Returns a stop function. */
 export function watchReminders(get: () => Data) {
   if (native || !('Notification' in window)) return () => {};
@@ -51,9 +57,11 @@ export function watchReminders(get: () => Data) {
   const t = setInterval(() => {
     if (Notification.permission !== 'granted') return;
     const now = new Date(), hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, d = get(), day = key();
+    const b = blockNow(d, now);
+    if (b && b.lock.from === hm && !sent.has(day + b.lock.id)) { sent.add(day + b.lock.id); notify(b.lock.name, 'Time to stay off your apps.'); }
     for (const h of dueOn(d, day)) {
       const k = `${day}${hm}${h.id}`;
-      if (h.remind === hm && !sent.has(k) && !isDone(d, h, day)) { sent.add(k); new Notification(h.name, { body: 'Time for this one.' }); }
+      if (h.remind === hm && !sent.has(k) && !isDone(d, h, day)) { sent.add(k); notify(h.name, 'Time for this one.'); }
     }
   }, 15000);
   return () => clearInterval(t);

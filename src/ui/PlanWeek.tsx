@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck, CalendarPlus } from 'lucide-react';
+import { CalendarPlus, X } from 'lucide-react';
 import { act, retarget, useStore } from '../lib/store';
 import { aiReady } from '../lib/coach';
 import { toHabit } from '../lib/plan';
@@ -12,7 +12,7 @@ const planned = (day = key()) => act.set((d) => ({ profile: { ...d.profile!, pla
 export function WeekCard({ open }: { open: () => void }) {
   const d = useStore((s) => s.data);
   if (!weekDue(d)) return null;
-  return <div className="panel tight"><h2 className="label"><CalendarCheck size={15} aria-hidden="true" />Time to plan your week</h2><p className="soft">See what to ease, raise or swap, going by your last two weeks.</p><div className="row wrap"><button className="btn main" onClick={open}>Plan my week</button><button className="btn quiet" onClick={() => { const was = d.profile!.planned; planned(); toast('Asking again in a week', () => act.set((x) => ({ profile: { ...x.profile!, planned: was } }))); }}>Not this week</button></div></div>;
+  return <div className="nudge"><p className="grow">Time to look at your week</p><button className="btn" onClick={open}>Plan my week</button><button className="icon" aria-label="Not this week" onClick={() => { const was = d.profile!.planned; planned(); toast('Asking again in a week', () => act.set((x) => ({ profile: { ...x.profile!, planned: was } }))); }}><X size={18} /></button></div>;
 }
 export function PlanWeek({ onClose }: { onClose: () => void }) {
   const d = useStore((s) => s.data), ai = useStore((s) => s.ai), [week, setWeek] = useState<Week | null>(null), [off, setOff] = useState<Set<number>>(new Set()), [busy, setBusy] = useState(false), [err, setErr] = useState('');

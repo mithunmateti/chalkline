@@ -52,6 +52,18 @@ Once a week Today offers to look at the last two weeks and suggest what to ease,
 
 Questions about goals, equipment, time and sore spots, plus a short check (push-ups, squats, plank, pull-ups), make a training week (`src/lib/body.ts`). Each move starts from the check and then follows what was really done: more reps first, then a harder version. It all runs on the device. Under 18 it gives at most three strength days a week and lighter, longer sets, takes no body photos, sets no weight goals and says plainly that nothing makes you taller. Anyone who should ask a doctor first gets gentle sessions only.
 
+## Your day
+
+Setup asks when school, classes or work start and end, and on which days. Habits tied to that ("Move after school"), the training slot and new suggestions follow those hours, including late school days and night shifts (`src/lib/day.ts`). A time of day picked by hand stays put. The hours stay out of anything sent to an AI.
+
+## Focus
+
+- **Timer:** a full-screen session, with a wait or an exercise before leaving early, and schedules that offer a session at set hours.
+- **Earn time:** an exercise earns 15 minutes of screen time, up to a daily limit. Amounts follow the last fitness check. Reps are counted by taps, on trust.
+- **Alarm:** a bedside clock that rings until an exercise is done. It only rings while it stays open on the screen.
+
+A web app can't block other apps, so "Block the apps for real" explains how to do that in the phone's own settings (`src/lib/screen.ts`).
+
 ## Breathing
 
 Two paced patterns under Coach, and a one-minute version as a way to leave a focus session early.

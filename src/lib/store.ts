@@ -7,7 +7,7 @@ import { type Seed, targetsFor, toHabit } from './plan';
 
 export const emptyData = (): Data => ({
   profile: null, targets: { kcal: 2200, p: 120, c: 270, f: 68 }, habits: [], checks: {}, easy: {}, meals: [], workouts: [], goals: [], focus: [], posture: [], reviews: [], fit: [], weights: [], messages: [],
-  blocklist: ['Instagram', 'TikTok', 'YouTube'], theme: 'auto',
+  blocklist: ['Instagram', 'TikTok', 'YouTube'], earned: [], locks: [], limit: 60, alarm: null, theme: 'auto',
 });
 interface Store {
   data: Data; ai: AiSettings; server: ServerSettings; changedAt: number;
@@ -30,7 +30,7 @@ export const useStore = create<Store>()(persist((set) => ({
   merge: (old, now) => { const o = old as Partial<Store> | undefined; return { ...now, ...o, data: { ...now.data, ...o?.data } }; } }));
 
 const change = (fn: (d: Data) => Partial<Data>) => useStore.getState().set(fn);
-type ListKey = 'meals' | 'workouts' | 'goals' | 'focus' | 'posture' | 'reviews' | 'fit' | 'messages';
+type ListKey = 'meals' | 'workouts' | 'goals' | 'focus' | 'posture' | 'reviews' | 'fit' | 'earned' | 'locks' | 'messages';
 export const act = {
   start: (p: Profile, seeds: Seed[]) => change(() => ({ profile: p, targets: targetsFor(p), habits: seeds.map(toHabit), weights: [{ date: key(), kg: p.weightKg }] })),
   profile: (p: Profile) => change((d) => ({ profile: p, targets: targetsFor(p), weights: p.weightKg === d.profile?.weightKg ? d.weights : weigh(d, p.weightKg) })),

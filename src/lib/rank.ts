@@ -1,5 +1,6 @@
-import type { Data, Habit, When } from './types';
+import type { Data, Habit, Profile, When } from './types';
 import { addDays, key } from './dates';
+import { placed } from './day';
 import { LIBRARY } from './plan';
 import { dayScore } from './score';
 
@@ -29,8 +30,10 @@ export function rankOf(points: number) {
 }
 
 export const WHEN: [When, string][] = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
-/** The person's own choice first, then their reminder time, then a sensible default. */
-export function slotOf(h: Habit): When {
+/** The person's own choice first, then where their school or work hours put it, then their reminder time, then a sensible default. */
+export function slotOf(h: Habit, p?: Profile | null): When {
+  const by = placed(h, p);
+  if (by) return by;
   if (h.when) return h.when;
   if (h.remind) { const hour = Number(h.remind.slice(0, 2)); return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'; }
   return LIBRARY.find((s) => s.name === h.name)?.when ?? 'afternoon';

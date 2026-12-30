@@ -58,7 +58,8 @@ export function tipsFor(p: Profile, habits: Habit[] = []): Tip[] {
   const general: Tip[] = LIBRARY.map((s) => ({ ...s, why: 'A good habit for most people.', fit: {} }));
   // Suiting someone's days counts for more than matching a chosen area, so general habits only come up last.
   const score = (t: Tip) => (t.fit.life ? 10 : 0) + (p.focus.includes(t.area) ? 4 : 0) + keys.filter((k) => t.fit[k]).length * 2;
-  const ranked = [...TIPS, ...general].filter((t) => keys.every((k) => !t.fit[k] || t.fit[k] === p[k]) && !out.has(norm(t.name))).map((t, i) => ({ t, i, s: score(t) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t);
+  const days = p.busy?.days.length ? p.busy.days : null, fitDays = (t: Tip): Tip => (!days ? t : t.days === week ? { ...t, days: [...days] } : t.days === before ? { ...t, days: days.map((x) => (x + 6) % 7).sort() } : t);
+  const ranked = [...TIPS, ...general].filter((t) => keys.every((k) => !t.fit[k] || t.fit[k] === p[k]) && !out.has(norm(t.name))).map((t, i) => ({ t, i, s: score(t) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => fitDays(x.t));
   // The first few come from different areas, so one part of life doesn't fill the list.
   const seen = new Set<string>(), first = ranked.filter((t) => p.focus.includes(t.area) && t.fit.life === ranked[0]?.fit.life && !seen.has(t.area) && seen.add(t.area));
   return [...first, ...ranked.filter((t) => !first.includes(t))];

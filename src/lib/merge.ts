@@ -6,11 +6,11 @@ import type { Data } from './types';
  * A null value marks something deleted. Coach chat and the colour theme stay on each device.
  */
 export type Log = Record<string, { t: number; v: unknown }>;
-const LISTS = ['habits', 'meals', 'workouts', 'goals', 'focus', 'posture', 'reviews', 'fit'] as const;
-const KINDS = new Set<string>([...LISTS, 'profile', 'targets', 'checks', 'weights', 'blocklist', 'easy']);
+const LISTS = ['habits', 'meals', 'workouts', 'goals', 'focus', 'posture', 'reviews', 'fit', 'earned', 'locks'] as const;
+const KINDS = new Set<string>([...LISTS, 'profile', 'targets', 'checks', 'weights', 'blocklist', 'easy', 'limit']);
 
 export function flatten(d: Data): Record<string, unknown> {
-  const out: Record<string, unknown> = { targets: d.targets };
+  const out: Record<string, unknown> = { targets: d.targets, limit: d.limit ?? 60 };
   if (d.profile) out.profile = d.profile;
   for (const k of LISTS) for (const x of d[k] ?? []) out[`${k}/${x.id}`] = x;
   for (const [day, c] of Object.entries(d.checks)) for (const [h, n] of Object.entries(c)) out[`checks/${day}/${h}`] = n;
@@ -56,6 +56,7 @@ export function rebuild(log: Log, d: Data): Data {
     const [kind, a] = k.split('/'), rest = k.slice(kind.length + 1);
     if (kind === 'profile') out.profile = v as Data['profile'];
     else if (kind === 'targets') out.targets = v as Data['targets'];
+    else if (kind === 'limit') out.limit = v as number;
     else if (kind === 'checks') { const h = rest.slice(a.length + 1); (out.checks[a] ??= {})[h] = v as number; }
     else if (kind === 'easy') out.easy[rest] = v as string[];
     else if (kind === 'weights') out.weights.push({ date: rest, kg: v as number });
